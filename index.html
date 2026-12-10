@@ -670,7 +670,7 @@
                 <label id="purchase-auto-add-stock-wrapper" class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 cursor-pointer">
                     <input type="checkbox" id="purchase-auto-add-stock" checked class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
                     <span class="text-xs text-emerald-900 dark:text-emerald-300 leading-relaxed">
-                        <strong>Somar automaticamente no saldo do estoque:</strong> Ao salvar esta compra, acrescenta a quantidade comprada diretamente no cartão do material.
+                        <strong>Somar automaticamente no saldo do estoque:</strong> Ao salvar esta compra, acrescenta a quantidade comprada diretamente no cartão do material (para rolos, cria rolos novos no nível 10/10).
                     </span>
                 </label>
             </div>
@@ -814,7 +814,7 @@
                                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Modo de Medição</label>
                                 <select id="new-tab-mode" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                                     <option value="cm_to_sheets">Altura em cm → Folhas (Gramatura)</option>
-                                    <option value="direct_unit">Quantidade Direta (Unidades / Rolos)</option>
+                                    <option value="direct_unit">Quantidade Direta (Rolos com Nível 1–10)</option>
                                 </select>
                             </div>
                             <div class="sm:col-span-3 flex items-end">
@@ -1294,6 +1294,28 @@
             return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
+        // Garante que cada item de rolo tenha o array individual item.rolls = [{ id, level }]
+        function normalizeItemRolls(item) {
+            if (!Array.isArray(item.rolls)) {
+                const count = Math.max(0, parseInt(item.inputValue, 10) || 0);
+                const defaultLvl = typeof item.rollLevel === 'number' ? Math.max(1, Math.min(10, item.rollLevel)) : 10;
+                item.rolls = [];
+                for (let i = 0; i < count; i++) {
+                    item.rolls.push({
+                        id: `r-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+                        level: defaultLvl
+                    });
+                }
+            } else {
+                item.rolls = item.rolls.map((r, idx) => ({
+                    id: r && r.id ? r.id : `r-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+                    level: r && typeof r.level === 'number' ? Math.max(1, Math.min(10, r.level)) : 10
+                }));
+            }
+            item.inputValue = item.rolls.length;
+            return item.rolls;
+        }
+
         function getDefaultData() {
             const today = getTodayStr();
             return {
@@ -1364,13 +1386,13 @@
                         unitLabel: 'rolos',
                         thresholds: { redMax: 0, orangeMax: 1 },
                         items: [
-                            { id: 'rl-lona', name: 'Lona', inputValue: 0, rollLevel: 10, tag: 'Mídia' },
-                            { id: 'rl-vinil-brilho', name: 'Adesivo Vinil Brilho', inputValue: 0, rollLevel: 10, tag: 'Vinil' },
-                            { id: 'rl-vinil-fosco', name: 'Adesivo Vinil Fosco', inputValue: 0, rollLevel: 10, tag: 'Vinil' },
-                            { id: 'rl-transparente', name: 'Adesivo Transparente', inputValue: 0, rollLevel: 10, tag: 'Vinil' },
-                            { id: 'rl-jateado', name: 'Adesivo Jateado', inputValue: 0, rollLevel: 10, tag: 'Vinil' },
-                            { id: 'rl-foto-brilho', name: 'Fotográfico Brilho', inputValue: 0, rollLevel: 10, tag: 'Foto' },
-                            { id: 'rl-foto-fosco', name: 'Fotográfico Fosco', inputValue: 0, rollLevel: 10, tag: 'Foto' }
+                            { id: 'rl-lona', name: 'Lona', inputValue: 0, rolls: [], tag: 'Mídia' },
+                            { id: 'rl-vinil-brilho', name: 'Adesivo Vinil Brilho', inputValue: 0, rolls: [], tag: 'Vinil' },
+                            { id: 'rl-vinil-fosco', name: 'Adesivo Vinil Fosco', inputValue: 0, rolls: [], tag: 'Vinil' },
+                            { id: 'rl-transparente', name: 'Adesivo Transparente', inputValue: 0, rolls: [], tag: 'Vinil' },
+                            { id: 'rl-jateado', name: 'Adesivo Jateado', inputValue: 0, rolls: [], tag: 'Vinil' },
+                            { id: 'rl-foto-brilho', name: 'Fotográfico Brilho', inputValue: 0, rolls: [], tag: 'Foto' },
+                            { id: 'rl-foto-fosco', name: 'Fotográfico Fosco', inputValue: 0, rolls: [], tag: 'Foto' }
                         ]
                     },
                     {
@@ -1380,9 +1402,9 @@
                         unitLabel: 'rolos',
                         thresholds: { redMax: 0, orangeMax: 1 },
                         items: [
-                            { id: 'lam-brilho', name: 'Brilho', inputValue: 0, rollLevel: 10, tag: 'Laminação' },
-                            { id: 'lam-fosco', name: 'Fosco', inputValue: 0, rollLevel: 10, tag: 'Laminação' },
-                            { id: 'lam-holografico', name: 'Holográfico', inputValue: 0, rollLevel: 10, tag: 'Laminação' }
+                            { id: 'lam-brilho', name: 'Brilho', inputValue: 0, rolls: [], tag: 'Laminação' },
+                            { id: 'lam-fosco', name: 'Fosco', inputValue: 0, rolls: [], tag: 'Laminação' },
+                            { id: 'lam-holografico', name: 'Holográfico', inputValue: 0, rolls: [], tag: 'Laminação' }
                         ]
                     }
                 ],
@@ -1414,9 +1436,7 @@
             stateObj.tabs.forEach(tab => {
                 if (tab.mode === 'direct_unit') {
                     tab.items.forEach(item => {
-                        if (typeof item.rollLevel !== 'number' || isNaN(item.rollLevel)) {
-                            item.rollLevel = 10;
-                        }
+                        normalizeItemRolls(item);
                     });
                 }
             });
@@ -1471,6 +1491,7 @@
 
             appData.tabs.forEach(tab => {
                 tab.items.forEach(item => {
+                    if (tab.mode === 'direct_unit') normalizeItemRolls(item);
                     appData.history[today][item.id] = getCalculatedQuantity(tab, item);
                 });
             });
@@ -1487,15 +1508,16 @@
         }
 
         // =========================================================================
-        // CÁLCULOS DE QUANTIDADE, STATUS E CORES (INCLUINDO NÍVEL 1–10 DOS ROLOS)
+        // CÁLCULOS DE QUANTIDADE, STATUS E CORES (ROLO POR ROLO INDIVIDUAL)
         // =========================================================================
         function getCalculatedQuantity(tab, item) {
-            const val = parseFloat(item.inputValue) || 0;
             if (tab.mode === 'cm_to_sheets') {
+                const val = parseFloat(item.inputValue) || 0;
                 const spc = parseFloat(item.sheetsPerCm) || 50;
                 return Math.round(val * spc);
             }
-            return Math.round(val);
+            const rolls = normalizeItemRolls(item);
+            return rolls.length;
         }
 
         function getItemStatus(tab, qty, item) {
@@ -1503,12 +1525,22 @@
             const orangeMax = tab.thresholds ? Number(tab.thresholds.orangeMax) : 299;
 
             if (tab.mode === 'direct_unit' && item) {
-                const lvl = typeof item.rollLevel === 'number' ? item.rollLevel : 10;
-                if (qty <= redMax) return 'red';
-                if (lvl <= 3) return 'red';
-                if (qty <= orangeMax && lvl <= 7) return 'orange';
-                if (lvl <= 7) return 'orange';
-                return 'green';
+                const rolls = normalizeItemRolls(item);
+                const count = rolls.length;
+
+                // Vermelho: 0 rolos OU apenas 1 rolo no total com nível ruim (1 a 3)
+                if (count <= 0) return 'red';
+                if (count === 1) {
+                    return rolls[0].level <= 3 ? 'red' : 'orange';
+                }
+                // Com 2 rolos: se algum estiver usado/meia-vida (<= 7), fica Laranja (Médio); se ambos >= 8, Verde
+                if (count === 2) {
+                    const hasUsedOrHalf = rolls.some(r => r.level <= 7);
+                    return hasUsedOrHalf ? 'orange' : 'green';
+                }
+                // Com 3 ou mais rolos: Verde (a menos que todos estejam em nível crítico <= 3)
+                const allCritical = rolls.every(r => r.level <= 3);
+                return allCritical ? 'orange' : 'green';
             }
 
             if (qty <= redMax) return 'red';
@@ -1547,12 +1579,12 @@
         function getRollLevelMeta(level) {
             const lvl = Math.max(1, Math.min(10, Number(level) || 10));
             if (lvl <= 3) {
-                return { label: 'Ruim (Acabando)', colorClass: 'bg-rose-600 text-white border-rose-600', textClass: 'text-rose-600 dark:text-rose-400' };
+                return { label: 'Ruim', textClass: 'text-rose-600 dark:text-rose-400' };
             }
             if (lvl <= 7) {
-                return { label: 'Médio', colorClass: 'bg-amber-500 text-white border-amber-500', textClass: 'text-amber-600 dark:text-amber-400' };
+                return { label: 'Meia-vida', textClass: 'text-amber-600 dark:text-amber-400' };
             }
-            return { label: 'Bom (Cheio)', colorClass: 'bg-emerald-600 text-white border-emerald-600', textClass: 'text-emerald-600 dark:text-emerald-400' };
+            return { label: 'Cheio', textClass: 'text-emerald-600 dark:text-emerald-400' };
         }
 
         function getPreviousDayQuantity(itemId) {
@@ -1701,10 +1733,10 @@
             const legendEl = document.getElementById('active-tab-legend');
 
             if (activeTab && activeTab.mode === 'direct_unit') {
-                redRuleEl.textContent = '0 rolos ou nível 1–3';
-                orangeRuleEl.textContent = '1 rolo ou nível 4–7';
-                greenRuleEl.textContent = '2+ rolos e nível 8–10';
-                legendEl.textContent = `Aba ${activeTab.name}: Controle por quantidade de rolos + nível de metragem (1 a 10).`;
+                redRuleEl.textContent = '0 rolos ou só 1 ruim';
+                orangeRuleEl.textContent = '1 rolo ou meia-vida';
+                greenRuleEl.textContent = '2+ rolos cheios';
+                legendEl.textContent = `Aba ${activeTab.name}: Cada rolo possui seu nível individual de 1 a 10 (ex: Rolo #1 cheio + Rolo #2 meia-vida).`;
             } else {
                 redRuleEl.textContent = '< 100 fls';
                 orangeRuleEl.textContent = '100–299 fls';
@@ -1872,24 +1904,55 @@
                     `;
                 }
 
-                // Modo Direto (Rolos e Laminações com indicador de metragem 1 a 10)
-                const rollLvl = typeof item.rollLevel === 'number' ? item.rollLevel : 10;
-                const lvlMeta = getRollLevelMeta(rollLvl);
-                let levelButtonsHtml = '';
-                for (let n = 1; n <= 10; n++) {
-                    const isSelected = rollLvl === n;
-                    let btnStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
-                    if (isSelected) {
-                        if (n <= 3) btnStyle = 'bg-rose-600 text-white border-rose-600 shadow-sm scale-105';
-                        else if (n <= 7) btnStyle = 'bg-amber-500 text-white border-amber-500 shadow-sm scale-105';
-                        else btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm scale-105';
-                    }
-                    levelButtonsHtml += `
-                        <button type="button" ${editable ? `onclick="updateRollLevel('${tab.id}', '${item.id}', ${n})"` : 'disabled'}
-                            class="h-7 rounded-lg text-[11px] font-extrabold border transition ${btnStyle}">
-                            ${n}
-                        </button>
+                // Modo Direto: Rolos Individuais (Rolo #1, Rolo #2... cada um com nível de 1 a 10)
+                const rolls = normalizeItemRolls(item);
+                const summaryText = rolls.length === 0
+                    ? 'Nenhum rolo em estoque'
+                    : rolls.map((r, i) => `#${i + 1} (${r.level}/10)`).join(' • ');
+
+                let individualRollsHtml = '';
+                if (rolls.length === 0) {
+                    individualRollsHtml = `
+                        <div class="text-center py-3 px-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
+                            Sem rolos ativos. ${editable ? 'Clique em <strong>+</strong> acima para adicionar um rolo.' : ''}
+                        </div>
                     `;
+                } else {
+                    individualRollsHtml = rolls.map((roll, idx) => {
+                        const meta = getRollLevelMeta(roll.level);
+                        let btns = '';
+                        for (let n = 1; n <= 10; n++) {
+                            const isSel = roll.level === n;
+                            let btnStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+                            if (isSel) {
+                                if (n <= 3) btnStyle = 'bg-rose-600 text-white border-rose-600 shadow-sm scale-105';
+                                else if (n <= 7) btnStyle = 'bg-amber-500 text-white border-amber-500 shadow-sm scale-105';
+                                else btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm scale-105';
+                            }
+                            btns += `
+                                <button type="button" ${editable ? `onclick="updateSingleRollLevel('${tab.id}', '${item.id}', '${roll.id}', ${n})"` : 'disabled'}
+                                    class="h-6 rounded text-[10px] font-extrabold border transition ${btnStyle}">
+                                    ${n}
+                                </button>
+                            `;
+                        }
+                        return `
+                            <div class="p-2 rounded-lg bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="font-extrabold text-slate-700 dark:text-slate-200">Rolo #${idx + 1}</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-extrabold ${meta.textClass}">${roll.level}/10 (${meta.label})</span>
+                                        ${editable ? `
+                                            <button type="button" onclick="removeSingleRoll('${tab.id}', '${item.id}', '${roll.id}')" class="w-4 h-4 rounded bg-rose-100 hover:bg-rose-200 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-[10px] font-black" title="Dar baixa neste rolo">×</button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-10 gap-0.5">
+                                    ${btns}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
                 }
 
                 return `
@@ -1910,34 +1973,29 @@
                             ` : ''}
                         </div>
 
-                        <div class="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
-                                <span>Saldo contabilizado:</span>
-                                <strong class="text-slate-700 dark:text-slate-200">${qty} ${qty === 1 ? 'rolo' : 'rolos'} • Nível ${rollLvl}/10</strong>
+                        <div class="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pb-1.5 border-b border-slate-100 dark:border-slate-800/80 gap-2">
+                                <span class="shrink-0">Contabilizado:</span>
+                                <strong class="text-slate-700 dark:text-slate-200 truncate" title="${summaryText}">${summaryText}</strong>
                             </div>
-                            <!-- Contagem de Rolos -->
+
+                            <!-- Contagem Total de Rolos -->
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Qtd. Rolos:</span>
                                 <div class="flex items-center gap-2">
                                     ${editable ? `
-                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-black text-base flex items-center justify-center transition active:scale-90">-</button>
+                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-black text-base flex items-center justify-center transition active:scale-90" title="Remover último rolo">-</button>
                                     ` : ''}
                                     <span class="min-w-[2.5rem] text-center text-2xl font-black ${theme.numberColor}">${qty}</span>
                                     ${editable ? `
-                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-black text-base flex items-center justify-center transition active:scale-90">+</button>
+                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-black text-base flex items-center justify-center transition active:scale-90" title="Adicionar novo rolo cheio (10/10)">+</button>
                                     ` : ''}
                                 </div>
                             </div>
 
-                            <!-- Nível de Metragem (1 a 10) -->
-                            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-                                <div class="flex items-center justify-between text-[11px]">
-                                    <span class="font-bold text-slate-500 dark:text-slate-400">Nível de Metragem (1–10):</span>
-                                    <span class="font-extrabold ${lvlMeta.textClass}">${rollLvl}/10 • ${lvlMeta.label}</span>
-                                </div>
-                                <div class="grid grid-cols-10 gap-1">
-                                    ${levelButtonsHtml}
-                                </div>
+                            <!-- Lista Individual de Rolos (Cada um com seu nível 1–10) -->
+                            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 max-h-60 overflow-y-auto pr-0.5">
+                                ${individualRollsHtml}
                             </div>
                         </div>
                     </div>
@@ -1964,18 +2022,44 @@
             if (!tab || !canEditTabValues(tab)) return;
             const item = tab.items.find(i => i.id === itemId);
             if (!item) return;
-            const current = parseInt(item.inputValue, 10) || 0;
-            item.inputValue = Math.max(0, current + delta);
+            const rolls = normalizeItemRolls(item);
+            if (delta > 0) {
+                for (let k = 0; k < delta; k++) {
+                    rolls.push({
+                        id: `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                        level: 10
+                    });
+                }
+            } else if (delta < 0 && rolls.length > 0) {
+                rolls.pop();
+            }
+            item.inputValue = rolls.length;
             saveData();
             renderAll();
         };
 
-        window.updateRollLevel = function(tabId, itemId, level) {
+        window.updateSingleRollLevel = function(tabId, itemId, rollId, level) {
             const tab = appData.tabs.find(t => t.id === tabId);
             if (!tab || !canEditTabValues(tab)) return;
             const item = tab.items.find(i => i.id === itemId);
             if (!item) return;
-            item.rollLevel = Math.max(1, Math.min(10, Number(level)));
+            const rolls = normalizeItemRolls(item);
+            const target = rolls.find(r => r.id === rollId);
+            if (target) {
+                target.level = Math.max(1, Math.min(10, Number(level)));
+                saveData();
+                renderAll();
+            }
+        };
+
+        window.removeSingleRoll = function(tabId, itemId, rollId) {
+            const tab = appData.tabs.find(t => t.id === tabId);
+            if (!tab || !canEditTabValues(tab)) return;
+            const item = tab.items.find(i => i.id === itemId);
+            if (!item) return;
+            const rolls = normalizeItemRolls(item);
+            item.rolls = rolls.filter(r => r.id !== rollId);
+            item.inputValue = item.rolls.length;
             saveData();
             renderAll();
         };
@@ -2286,7 +2370,6 @@
             if (!isAuthorizedAdmin) return;
             if (!Array.isArray(appData.purchases)) appData.purchases = [];
 
-            // Popula filtro de materiais
             const itemFilterSel = document.getElementById('fat-item-filter');
             const prevFilter = itemFilterSel.value || 'ALL';
             let opts = `<option value="ALL">Todos os Materiais e Categorias</option>`;
@@ -2330,7 +2413,6 @@
                 return true;
             }).sort((a, b) => (b.purchaseDate || '').localeCompare(a.purchaseDate || ''));
 
-            // KPIs
             let totalInvested = 0;
             let activeCount = 0, activeVal = 0;
             let finishedCount = 0, finishedVal = 0;
@@ -2371,7 +2453,6 @@
                 document.getElementById('fat-kpi-daily-cost').textContent = 'Dê baixa em lotes finalizados';
             }
 
-            // Tabela Histórico de Compras
             const tbody = document.getElementById('faturamento-tbody');
             if (filteredPurchases.length === 0) {
                 tbody.innerHTML = `
@@ -2424,7 +2505,6 @@
                 }).join('');
             }
 
-            // Gráfico Financeiro
             const byDate = {};
             [...filteredPurchases].reverse().forEach(p => {
                 byDate[p.purchaseDate] = (byDate[p.purchaseDate] || 0) + (Number(p.cost) || 0);
@@ -2547,7 +2627,19 @@
                     itemName = item.name;
                     tabName = tab.name;
                     if (autoAdd) {
-                        item.inputValue = (parseFloat(item.inputValue) || 0) + qty;
+                        if (tab.mode === 'direct_unit') {
+                            const rolls = normalizeItemRolls(item);
+                            const addCount = Math.max(1, Math.round(qty));
+                            for (let k = 0; k < addCount; k++) {
+                                rolls.push({
+                                    id: `r-${Date.now()}-${k}-${Math.random().toString(36).slice(2, 6)}`,
+                                    level: 10
+                                });
+                            }
+                            item.inputValue = rolls.length;
+                        } else {
+                            item.inputValue = (parseFloat(item.inputValue) || 0) + qty;
+                        }
                     }
                 }
             } else if (!itemName) {
@@ -2659,7 +2751,7 @@
                 id: 'tab-' + Date.now(),
                 name,
                 mode,
-                unitLabel: mode === 'cm_to_sheets' ? 'folhas' : 'un',
+                unitLabel: mode === 'cm_to_sheets' ? 'folhas' : 'rolos',
                 thresholds: mode === 'cm_to_sheets' ? { redMax: 99, orangeMax: 299 } : { redMax: 0, orangeMax: 1 },
                 items: []
             };
@@ -2777,7 +2869,7 @@
                     <div>
                         <div class="text-sm font-bold text-slate-900 dark:text-white">${item.name}</div>
                         <div class="text-xs text-slate-500 dark:text-slate-400">
-                            ${tab.mode === 'cm_to_sheets' ? `Gramatura: ${item.gsm || '—'}g • ${item.sheetsPerCm} fls/cm` : `Unidade: ${tab.unitLabel}`}
+                            ${tab.mode === 'cm_to_sheets' ? `Gramatura: ${item.gsm || '—'}g • ${item.sheetsPerCm} fls/cm` : `Unidade: ${tab.unitLabel} (individual 1–10)`}
                             ${item.tag ? ` • Formato: ${item.tag}` : ''}
                         </div>
                     </div>
@@ -2913,7 +3005,7 @@
                     gsm,
                     sheetsPerCm: spc,
                     inputValue: 0,
-                    rollLevel: 10,
+                    rolls: [],
                     tag
                 });
             }
@@ -2943,7 +3035,13 @@
                     if (st === 'red' || st === 'orange') {
                         totalAlerts++;
                         const icon = st === 'red' ? '🔴' : '🟠';
-                        const extra = tab.mode === 'direct_unit' ? ` (Nível ${item.rollLevel || 10}/10)` : '';
+                        let extra = '';
+                        if (tab.mode === 'direct_unit') {
+                            const rolls = normalizeItemRolls(item);
+                            if (rolls.length > 0) {
+                                extra = ` (${rolls.map((r, i) => `Rolo #${i + 1}: ${r.level}/10`).join(', ')})`;
+                            }
+                        }
                         tabLines.push(`${icon} ${item.name}: ${qty} ${tab.unitLabel}${extra}`);
                     }
                 });
