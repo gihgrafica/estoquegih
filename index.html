@@ -1,0 +1,3067 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque — Sistema Inteligente de estoque Gráfica Impact Haus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js para Gráfico de Pontos e Evolução Diária -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Remove setas padrão de input number para visual limpo */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .card-transition {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+
+    <!-- ===================================================================== -->
+    <!-- TELA DE LOGIN / ACESSO FIREBASE (GRÁFICA IMPACT HAUS)                 -->
+    <!-- ===================================================================== -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950 text-white text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-400 flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <i data-lucide="layers" class="w-6 h-6"></i>
+                </div>
+                <h2 class="text-xl font-extrabold tracking-tight">Controle de <span class="text-sky-400">Estoque</span></h2>
+                <p class="text-xs text-slate-300 font-medium">Sistema Inteligente de estoque Gráfica Impact Haus</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleEmailLogin(event)" class="p-6 sm:p-8 space-y-4">
+                <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-600 dark:text-rose-400"></div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">E-mail</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="login-email" required placeholder="E-mail"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Senha</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="login-password" required placeholder="Senha"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <button type="submit" id="login-submit-btn" class="w-full py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Entrar com E-mail e Senha</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Superior -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
+                <!-- Logo & Título -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 dark:from-sky-500 dark:to-sky-700 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i data-lucide="layers" class="w-5 h-5 text-sky-400 dark:text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none truncate">
+                            Controle de <span class="text-sky-600 dark:text-sky-400">Estoque</span>
+                        </h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:block mt-0.5 truncate">
+                            Sistema Inteligente de estoque Gráfica Impact Haus
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ações Principais -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Indicador de Perfil / Permissão -->
+                    <div id="user-role-badge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="Usuário conectado">
+                        <span id="user-role-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="user-email-label" class="max-w-[160px] truncate">Usuário</span>
+                    </div>
+
+                    <!-- Botão Alternar Tema Claro / Escuro -->
+                    <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition active:scale-95" title="Alternar Tema Branco / Preto">
+                        <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+                        <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                    </button>
+
+                    <!-- Botão Exclusivo Admin: Faturamento & Compras -->
+                    <button id="btn-faturamento-nav" onclick="selectTab('tab-faturamento')" class="admin-only-control inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition active:scale-95" title="Controle Financeiro, Compras e Giro de Estoque (Exclusivo Admin)">
+                        <i data-lucide="wallet" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Faturamento</span>
+                    </button>
+
+                    <!-- Botão Salvar Fechamento do Dia (Admin) -->
+                    <button id="btn-daily-close" onclick="saveDailySnapshot(true)" class="admin-only-control inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition active:scale-95" title="Registrar medição atual no histórico diário">
+                        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline">Fechamento do Dia</span>
+                    </button>
+
+                    <button onclick="openRestockModal()" class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition active:scale-95">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Reposição</span>
+                        <span id="restock-badge" class="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <button id="btn-settings-open" onclick="openSettingsModal()" class="admin-only-control inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white shadow-sm transition active:scale-95" title="Configurar Abas, Itens e Regras">
+                        <i data-lucide="settings" class="w-4 h-4 text-sky-400 dark:text-white"></i>
+                        <span class="hidden sm:inline">Configurações</span>
+                    </button>
+
+                    <!-- Botão Sair / Trocar Usuário -->
+                    <button onclick="handleLogout()" id="btn-auth-action" class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition active:scale-95" title="Sair / Trocar Conta">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Navegação por Abas Dinâmicas -->
+            <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2 pb-0 overflow-x-auto no-scrollbar gap-2">
+                <nav id="tabs-container" class="flex items-center gap-1" aria-label="Abas de Estoque">
+                    <!-- Abas renderizadas via JS -->
+                </nav>
+                <button id="btn-new-tab" onclick="openSettingsModal('tabs')" class="admin-only-control shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 mb-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400"></i>
+                    <span>Nova Aba</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Informativo de Modo Apenas Leitura -->
+    <div id="readonly-banner" class="hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800/80 px-4 py-2 text-center text-xs font-semibold text-amber-800 dark:text-amber-300">
+        <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            Modo de Visualização (Apenas Leitura) — Para criar, editar ou excluir itens, entre com uma conta autorizada.
+        </span>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ===================================================================== -->
+        <!-- VISÃO PADRÃO: CONTROLE DE ESTOQUE (OCULTA QUANDO ABA FATURAMENTO ATIVA) -->
+        <!-- ===================================================================== -->
+        <div id="stock-main-wrapper" class="space-y-6">
+
+        <!-- Painel de KPIs / Filtros Rápidos de Status -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <button onclick="setStatusFilter('all')" id="kpi-all" class="kpi-btn text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border-2 border-slate-900 dark:border-slate-700 shadow-sm transition hover:shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Exibido</span>
+                    <span class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"><i data-lucide="package" class="w-4 h-4"></i></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="count-all" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">itens</span>
+                </div>
+            </button>
+
+            <button onclick="setStatusFilter('red')" id="kpi-red" class="kpi-btn text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 shadow-sm transition hover:shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Crítico (Repor)</span>
+                    <span class="p-2 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="count-red" class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400">0</span>
+                    <span id="label-red-rule" class="text-xs text-rose-500 dark:text-rose-400/80 font-medium">&lt; 100 fls</span>
+                </div>
+            </button>
+
+            <button onclick="setStatusFilter('orange')" id="kpi-orange" class="kpi-btn text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-200 dark:border-amber-900/70 shadow-sm transition hover:shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Atenção / Médio</span>
+                    <span class="p-2 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400"><i data-lucide="alert-circle" class="w-4 h-4"></i></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="count-orange" class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
+                    <span id="label-orange-rule" class="text-xs text-amber-600 dark:text-amber-400/80 font-medium">100–299 fls</span>
+                </div>
+            </button>
+
+            <button onclick="setStatusFilter('green')" id="kpi-green" class="kpi-btn text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 shadow-sm transition hover:shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Estoque Ideal</span>
+                    <span class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="count-green" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
+                    <span id="label-green-rule" class="text-xs text-emerald-600 dark:text-emerald-400/80 font-medium">300+ fls</span>
+                </div>
+            </button>
+        </section>
+
+        <!-- Barra de Busca, Filtros Rápidos e Legenda da Aba Ativa -->
+        <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 transition-colors">
+            <!-- Linha 1: Campo de Busca, Pílulas de Status e Contador / Limpar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                    <!-- Campo de Busca -->
+                    <div class="relative flex-1 max-w-md">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Buscar material, gramatura ou formato..." 
+                            class="w-full pl-10 pr-9 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-800 transition">
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Limpar busca">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Pílulas Rápidas de Status -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        <button onclick="setStatusFilter('all')" id="pill-status-all" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            Todos
+                        </button>
+                        <button onclick="setStatusFilter('red')" id="pill-status-red" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                            Crítico
+                        </button>
+                        <button onclick="setStatusFilter('orange')" id="pill-status-orange" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            Atenção
+                        </button>
+                        <button onclick="setStatusFilter('green')" id="pill-status-green" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            OK
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contador Dinâmico, Limpar Filtros e Botão Adicionar Item -->
+                <div class="flex items-center justify-between lg:justify-end gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span id="filtered-results-counter" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Exibindo 0 itens</span>
+                        <button id="reset-all-filters-btn" onclick="resetFilters()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                            <span>Limpar filtros</span>
+                        </button>
+                    </div>
+                    <button id="quick-add-item-btn" onclick="openQuickAddItemModal()" class="admin-only-control inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition active:scale-95 shrink-0">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Adicionar Item</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Linha 2: Filtros Contextuais de Formato (Ocultos automaticamente em Rolos) -->
+            <div id="format-filters-wrapper" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Formato:</span>
+                    <div id="subfilters-container" class="flex items-center gap-1.5">
+                        <!-- Chips contextuais via JS -->
+                    </div>
+                </div>
+                <span id="active-tab-legend" class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden md:inline"></span>
+            </div>
+        </section>
+
+        <!-- Grade de Cards do Estoque -->
+        <section id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <!-- Cards renderizados dinamicamente via JS -->
+        </section>
+
+        <!-- Estado Vazio -->
+        <div id="empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="inbox" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-white">Nenhum item encontrado</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">Tente limpar os filtros de busca ou adicione um novo material nesta aba.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-semibold hover:bg-slate-800 transition">
+                Limpar Filtros
+            </button>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO INFERIOR: ANÁLISE DIÁRIA & GRÁFICO DE PONTOS (SUBIR / DESCER)    -->
+        <!-- ===================================================================== -->
+        <section id="analytics-section" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-6 transition-colors">
+            <!-- Cabeçalho da Seção de Gráfico -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="p-2 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+                            Evolução & Consumo Diário do Estoque
+                        </h2>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Acompanhe as descidas de consumo diário e subidas de reposição desde o primeiro registro (<span id="first-record-date-label" class="font-semibold text-slate-700 dark:text-slate-300">10/12/2026</span>).
+                    </p>
+                </div>
+
+                <!-- Seletor de Material / Visão Consolidada + Botão Registro Manual/Retroativo -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <select id="chart-item-selector" onchange="renderAnalytics()" class="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none max-w-xs">
+                        <!-- Preenchido dinamicamente via JS -->
+                    </select>
+
+                    <button id="btn-history-modal" onclick="openHistoryModal()" class="admin-only-control inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+                        <i data-lucide="history" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+                        <span>Histórico / Lançar Data</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Filtros de Período -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                    <button onclick="setChartPeriod('today')" data-period="today" class="period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Hoje</button>
+                    <button onclick="setChartPeriod('yesterday')" data-period="yesterday" class="period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Ontem</button>
+                    <button onclick="setChartPeriod('3d')" data-period="3d" class="period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Últimos 3 dias</button>
+                    <button onclick="setChartPeriod('7d')" data-period="7d" class="period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Últimos 7 dias</button>
+                    <button onclick="setChartPeriod('30d')" data-period="30d" class="period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">1 Mês</button>
+                    <button onclick="setChartPeriod('all')" data-period="all" class="period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Tudo (Desde o 1º)</button>
+                    <button onclick="setChartPeriod('custom')" data-period="custom" class="period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Personalizado</button>
+                </div>
+
+                <!-- Inputs de Data Personalizada -->
+                <div id="custom-date-range" class="hidden flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800/80 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">De:</label>
+                    <input type="date" id="custom-date-start" onchange="renderAnalytics()" class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
+                    <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Até:</label>
+                    <input type="date" id="custom-date-end" onchange="renderAnalytics()" class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
+                </div>
+            </div>
+
+            <!-- Cards de Resumo do Período (Consumido, Reposto, Saldo Líquido) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/60">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">Consumido no Período</span>
+                        <i data-lucide="arrow-down-right" class="w-4 h-4 text-rose-600 dark:text-rose-400"></i>
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-1.5">
+                        <span id="stat-consumed" class="text-2xl font-black text-rose-700 dark:text-rose-400">0</span>
+                        <span id="stat-unit-1" class="text-xs font-bold text-rose-600/80 dark:text-rose-400/80">folhas</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Reposto no Período</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-1.5">
+                        <span id="stat-restocked" class="text-2xl font-black text-emerald-700 dark:text-emerald-400">+0</span>
+                        <span id="stat-unit-2" class="text-xs font-bold text-emerald-600/80 dark:text-emerald-400/80">folhas</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Variação Líquida</span>
+                        <i data-lucide="activity" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-1.5">
+                        <span id="stat-net" class="text-2xl font-black text-slate-900 dark:text-white">0</span>
+                        <span id="stat-unit-3" class="text-xs font-bold text-slate-500 dark:text-slate-400">folhas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas Responsivo do Gráfico de Pontos -->
+            <div class="relative w-full h-72 sm:h-80 bg-slate-50/60 dark:bg-slate-950/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
+                <canvas id="stock-line-chart"></canvas>
+            </div>
+
+            <!-- Tabela Resumida de Movimentações Diárias -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                            <th class="py-3 px-4">Data</th>
+                            <th class="py-3 px-4">Estoque Registrado</th>
+                            <th class="py-3 px-4">Variação vs Dia Anterior</th>
+                            <th class="py-3 px-4 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="daily-history-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
+                        <!-- Linhas via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        </div><!-- Fim #stock-main-wrapper -->
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO EXCLUSIVA ADMIN: FATURAMENTO, COMPRAS & CICLO DE VIDA DO INSUMO -->
+        <!-- ===================================================================== -->
+        <section id="faturamento-section" class="hidden space-y-6">
+            <!-- Cabeçalho + Botão Registrar Compra -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="p-2.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </span>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Faturamento & Compras de Insumos</h2>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-600 text-white">Exclusivo Admin</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                Controle de investimento em materiais, rastreamento de lotes comprados e cálculo automático de duração (dias entre compra e término).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openPurchaseModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>+ Registrar Nova Compra</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPIs Financeiros e Operacionais -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Investido (Período)</span>
+                        <span class="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400"><i data-lucide="dollar-sign" class="w-4 h-4"></i></span>
+                    </div>
+                    <div class="mt-2">
+                        <span id="fat-kpi-total" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">R$ 0,00</span>
+                        <p id="fat-kpi-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 compras lançadas</p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Lotes Ativos em Uso</span>
+                        <span class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400"><i data-lucide="package-check" class="w-4 h-4"></i></span>
+                    </div>
+                    <div class="mt-2">
+                        <span id="fat-kpi-active" class="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">0</span>
+                        <p id="fat-kpi-active-val" class="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">R$ 0,00 em estoque</p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">Lotes Finalizados</span>
+                        <span class="p-2 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400"><i data-lucide="archive" class="w-4 h-4"></i></span>
+                    </div>
+                    <div class="mt-2">
+                        <span id="fat-kpi-finished" class="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400">0</span>
+                        <p id="fat-kpi-finished-val" class="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-0.5">R$ 0,00 consumidos</p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-200 dark:border-amber-900/70 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Duração Média Real</span>
+                        <span class="p-2 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                    </div>
+                    <div class="mt-2">
+                        <span id="fat-kpi-avg-days" class="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400">—</span>
+                        <p id="fat-kpi-daily-cost" class="text-[11px] text-amber-600/80 dark:text-amber-400/80 mt-0.5">Custo médio/dia: R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico Financeiro (Mesmo Padrão Visual do Gráfico Principal) -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="p-2 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                            </span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                                Evolução de Investimentos & Compras (R$)
+                            </h3>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            Acompanhe os picos de investimento por dia/período e filtre por categoria ou material específico.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="fat-item-filter" onchange="renderFaturamento()" class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="ALL">Todos os Materiais e Categorias</option>
+                        </select>
+                        <select id="fat-status-filter" onchange="renderFaturamento()" class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="ALL">Todos os Status</option>
+                            <option value="active">Em Uso (Ativos)</option>
+                            <option value="finished">Acabaram (Finalizados)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filtros de Período do Faturamento -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                        <button onclick="setFatPeriod('today')" data-fperiod="today" class="fat-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Hoje</button>
+                        <button onclick="setFatPeriod('7d')" data-fperiod="7d" class="fat-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Últimos 7 dias</button>
+                        <button onclick="setFatPeriod('30d')" data-fperiod="30d" class="fat-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Este Mês (30d)</button>
+                        <button onclick="setFatPeriod('all')" data-fperiod="all" class="fat-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Todo o Histórico</button>
+                        <button onclick="setFatPeriod('custom')" data-fperiod="custom" class="fat-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">Personalizado</button>
+                    </div>
+
+                    <div id="fat-custom-range" class="hidden flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800/80 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">De:</label>
+                        <input type="date" id="fat-date-start" onchange="renderFaturamento()" class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
+                        <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Até:</label>
+                        <input type="date" id="fat-date-end" onchange="renderFaturamento()" class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
+                    </div>
+                </div>
+
+                <!-- Canvas do Gráfico Financeiro -->
+                <div class="relative w-full h-72 sm:h-80 bg-slate-50/60 dark:bg-slate-950/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
+                    <canvas id="faturamento-line-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabela Completa de Histórico de Compras & Rastreio de Duração (Dia X -> Dia Y) -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Histórico de Compras & Ciclo de Consumo</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Quando um rolo ou pacote acabar, clique em <strong>"Dar Baixa (Acabou)"</strong> para calcular automaticamente quantos dias durou.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                                <th class="py-3.5 px-4">Material / Categoria</th>
+                                <th class="py-3.5 px-4">Qtd. Comprada</th>
+                                <th class="py-3.5 px-4">Valor Pago</th>
+                                <th class="py-3.5 px-4">Data Compra (Dia X)</th>
+                                <th class="py-3.5 px-4">Data Término (Dia Y)</th>
+                                <th class="py-3.5 px-4">Duração / Custo Dia</th>
+                                <th class="py-3.5 px-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="faturamento-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
+                            <!-- Preenchido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL REGISTRAR NOVA COMPRA (EXCLUSIVO ADMIN)                         -->
+    <!-- ===================================================================== -->
+    <div id="purchase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div class="px-6 py-4 bg-indigo-950 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i>
+                    <div>
+                        <h3 class="text-base font-bold">Registrar Compra de Material</h3>
+                        <p class="text-[11px] text-indigo-200">Lançamento financeiro e rastreamento de lote</p>
+                    </div>
+                </div>
+                <button onclick="closePurchaseModal()" class="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-indigo-900">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Material Comprado *</label>
+                    <select id="purchase-item-select" onchange="onPurchaseItemChange()" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <!-- Opções via JS -->
+                    </select>
+                </div>
+
+                <div id="purchase-custom-name-wrapper" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Descrição do Item / Insumo Avulso *</label>
+                    <input type="text" id="purchase-custom-name" placeholder="Ex: Tinta Magenta 1L, Lâmina Plotter..." class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Quantidade Comprada *</label>
+                        <input type="number" step="0.1" min="0.1" id="purchase-qty" value="1" placeholder="Ex: 1 rolo ou 500 fls" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Unidade</label>
+                        <select id="purchase-unit" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="rolo(s)">Rolo(s)</option>
+                            <option value="folhas">Folhas</option>
+                            <option value="pacote(s)">Pacote(s)</option>
+                            <option value="cm">Centímetros (cm)</option>
+                            <option value="un">Unidade(s)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Valor Total Pago (R$) *</label>
+                        <input type="number" step="0.01" min="0" id="purchase-cost" placeholder="Ex: 350.00" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Data da Compra (Dia X) *</label>
+                        <input type="date" id="purchase-date" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Fornecedor / Observação (Opcional)</label>
+                    <input type="text" id="purchase-supplier" placeholder="Ex: Distribuidora Sul, NF 1234..." class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <label id="purchase-auto-add-stock-wrapper" class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 cursor-pointer">
+                    <input type="checkbox" id="purchase-auto-add-stock" checked class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                    <span class="text-xs text-emerald-900 dark:text-emerald-300 leading-relaxed">
+                        <strong>Somar automaticamente no saldo do estoque:</strong> Ao salvar esta compra, acrescenta a quantidade comprada diretamente no cartão do material.
+                    </span>
+                </label>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closePurchaseModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
+                <button onclick="savePurchaseRecord()" class="px-5 py-2 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">Salvar Compra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DAR BAIXA EM LOTE (MARCAR QUE ACABOU NO DIA Y)                  -->
+    <!-- ===================================================================== -->
+    <div id="finish-purchase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div class="px-6 py-4 bg-rose-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                    <h3 class="text-base font-bold">Registrar Término do Material</h3>
+                </div>
+                <button onclick="closeFinishPurchaseModal()" class="p-1.5 rounded-lg text-rose-200 hover:text-white hover:bg-rose-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <input type="hidden" id="finish-purchase-id">
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
+                    <p id="finish-purchase-title" class="text-sm font-extrabold text-slate-900 dark:text-white"></p>
+                    <p id="finish-purchase-meta" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Em qual data este material acabou? (Dia Y) *</label>
+                    <input type="date" id="finish-purchase-date" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                </div>
+
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    O sistema calculará automaticamente a diferença de dias entre a compra e o término para medir o ritmo real de consumo da Gráfica Impact Haus.
+                </p>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closeFinishPurchaseModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
+                <button onclick="confirmFinishPurchase()" class="px-5 py-2 text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm transition">Confirmar que Acabou</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL HISTÓRICO DIÁRIO / LANÇAMENTO RETROATIVO                        -->
+    <!-- ===================================================================== -->
+    <div id="history-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[85vh]">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="calendar" class="w-5 h-5 text-sky-400"></i>
+                    <div>
+                        <h3 class="text-base font-bold">Histórico Diário & Registro por Data</h3>
+                        <p class="text-xs text-slate-400">Salve o estoque atual em qualquer data ou gerencie dias gravados</p>
+                    </div>
+                </div>
+                <button onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+                <div class="bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-end gap-3">
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Gravar medição atual na data:</label>
+                        <input type="date" id="snapshot-target-date" class="w-full px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white">
+                    </div>
+                    <button onclick="saveSnapshotForCustomDate()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-sm transition shrink-0">
+                        Salvar Medição nesta Data
+                    </button>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Datas Registradas no Histórico</h4>
+                    <div id="modal-snapshots-list" class="space-y-2">
+                        <!-- Lista de snapshots via JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
+                <button onclick="closeHistoryModal()" class="px-5 py-2 bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold rounded-xl">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE CONFIGURAÇÕES COMPLETO (ABAS, ITENS, GRAMATURAS, BACKUP)      -->
+    <!-- ===================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 rounded-xl bg-slate-800 text-sky-400">
+                        <i data-lucide="sliders" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold leading-tight">Configurações do Sistema</h2>
+                        <p class="text-xs text-slate-400">Crie abas, gerencie materiais, calibre gramaturas e limites de alerta</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Sub-navegação do Modal -->
+            <div class="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 px-6 gap-4 overflow-x-auto no-scrollbar shrink-0">
+                <button onclick="switchSettingsSection('tabs')" id="set-nav-tabs" class="set-nav-btn py-3.5 text-sm font-bold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap">
+                    1. Gerenciar Abas & Regras
+                </button>
+                <button onclick="switchSettingsSection('items')" id="set-nav-items" class="set-nav-btn py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
+                    2. Gerenciar Itens & Gramaturas
+                </button>
+                <button onclick="switchSettingsSection('backup')" id="set-nav-backup" class="set-nav-btn py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
+                    3. Backup & Resetar
+                </button>
+            </div>
+
+            <!-- Corpo do Modal -->
+            <div class="p-6 overflow-y-auto flex-1 space-y-6">
+
+                <!-- SEÇÃO 1: GERENCIAR ABAS -->
+                <div id="settings-sec-tabs" class="space-y-6">
+                    <!-- Formulário Criar Nova Aba -->
+                    <div class="bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-2xl p-4 sm:p-5">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
+                            <i data-lucide="folder-plus" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+                            Criar Nova Aba de Estoque
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div class="sm:col-span-5">
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome da Aba</label>
+                                <input type="text" id="new-tab-name" placeholder="Ex: Envelopes, Chapas PS, Tintas..." 
+                                    class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Modo de Medição</label>
+                                <select id="new-tab-mode" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                    <option value="cm_to_sheets">Altura em cm → Folhas (Gramatura)</option>
+                                    <option value="direct_unit">Quantidade Direta (Unidades / Rolos)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-3 flex items-end">
+                                <button onclick="createNewTab()" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl shadow-sm transition active:scale-95">
+                                    + Criar Aba
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Abas Existentes para Editar/Reordenar/Excluir -->
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-3">Abas Cadastradas (Edite nomes, limites de cores ou exclua)</h3>
+                        <div id="settings-tabs-list" class="space-y-3">
+                            <!-- Renderizado via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEÇÃO 2: GERENCIAR ITENS & GRAMATURAS -->
+                <div id="settings-sec-items" class="hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Selecione a Aba para Gerenciar:</label>
+                            <select id="settings-tab-selector" onchange="renderSettingsItemsList()" class="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <!-- Opções via JS -->
+                            </select>
+                        </div>
+                        <button onclick="openQuickAddItemModal(document.getElementById('settings-tab-selector').value)" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
+                            <i data-lucide="plus" class="w-4 h-4 text-sky-400 dark:text-white"></i>
+                            Novo Item nesta Aba
+                        </button>
+                    </div>
+
+                    <div id="settings-items-info" class="text-xs bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 p-3 rounded-xl flex items-start gap-2">
+                        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400"></i>
+                        <span>Na medição por <strong>cm → folhas</strong>, o sistema calcula: <code>Folhas = Altura(cm) × Folhas por cm</code>. Você pode ajustar a gramatura ou o rendimento exato de cada papel abaixo.</span>
+                    </div>
+
+                    <div id="settings-items-list" class="space-y-2.5">
+                        <!-- Lista editável de itens via JS -->
+                    </div>
+                </div>
+
+                <!-- SEÇÃO 3: BACKUP & RESET -->
+                <div id="settings-sec-backup" class="hidden space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-3">
+                            <div class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-900 dark:text-white">Exportar Backup (JSON)</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Salve uma cópia de todas as suas abas, histórico diário, gramaturas e quantidades atuais no seu dispositivo.</p>
+                            <button onclick="exportData()" class="px-4 py-2.5 bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition">
+                                Baixar Arquivo de Backup
+                            </button>
+                        </div>
+
+                        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="upload" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-900 dark:text-white">Restaurar Backup</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Carregue um arquivo <code>.json</code> exportado anteriormente para restaurar todo o seu estoque e histórico.</p>
+                            <label class="inline-block cursor-pointer px-4 py-2.5 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition">
+                                Selecionar Arquivo JSON
+                                <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h4 class="font-bold text-rose-900 dark:text-rose-300 text-sm">Restaurar Padrões de Fábrica</h4>
+                            <p class="text-xs text-rose-700 dark:text-rose-400 mt-0.5">Restaura as abas iniciais "Todos", "Adesivo", "Sulfite", "Couchê", "Offset", "Rolos" e "Laminações" com todos os itens padrão.</p>
+                        </div>
+                        <button onclick="confirmFactoryReset()" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shrink-0 transition">
+                            Resetar Tudo
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
+                <button onclick="closeSettingsModal()" class="px-6 py-2.5 bg-slate-900 dark:bg-sky-600 text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition">
+                    Concluir e Voltar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL ADICIONAR / EDITAR ITEM RÁPIDO                                  -->
+    <!-- ===================================================================== -->
+    <div id="item-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 id="item-modal-title" class="text-base font-bold">Adicionar Novo Item</h3>
+                <button onclick="closeItemModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <input type="hidden" id="edit-item-id">
+                <input type="hidden" id="edit-item-tab-id">
+
+                <div id="item-target-tab-wrapper" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Aba de Destino *</label>
+                    <select id="item-target-tab-select" onchange="onTargetTabSelectChange()" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nome do Material *</label>
+                    <input type="text" id="item-name-input" placeholder="Ex: Couchê A4 300g ou Lona Frontlit" 
+                        class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+
+                <div id="item-paper-fields" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Gramatura (g/m²)</label>
+                            <input type="number" id="item-gsm-input" oninput="autoEstimateSheetsPerCm()" placeholder="Ex: 180" 
+                                class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Rendimento (Folhas / 1cm)</label>
+                            <input type="number" step="0.1" id="item-spc-input" placeholder="Ex: 59" 
+                                class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                        💡 <strong>Referência física:</strong> 90g ≈ 91 fls/cm • 115g ≈ 100 fls/cm • 180g ≈ 59 fls/cm • 250g ≈ 42 fls/cm • Adesivo ≈ 55 fls/cm.
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Formato / Subcategoria (Opcional)</label>
+                    <div class="flex flex-wrap gap-1.5 mb-2">
+                        <button type="button" onclick="selectQuickTag('A5')" class="quick-tag-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A5</button>
+                        <button type="button" onclick="selectQuickTag('A4')" class="quick-tag-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A4</button>
+                        <button type="button" onclick="selectQuickTag('A3')" class="quick-tag-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A3</button>
+                        <button type="button" onclick="selectQuickTag('Super A3')" class="quick-tag-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">Super A3</button>
+                    </div>
+                    <input type="text" id="item-tag-input" placeholder="Ex: A4, A3, Super A3, A5, Vinil..." 
+                        class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closeItemModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
+                <button onclick="saveItemForm()" class="px-5 py-2 text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-sm transition">Salvar Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL LISTA DE REPOSIÇÃO (RELATÓRIO PARA WHATSAPP / COMPRA)           -->
+    <!-- ===================================================================== -->
+    <div id="restock-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[85vh]">
+            <div class="px-6 py-4 bg-emerald-700 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <h3 class="text-base font-bold">Lista Inteligente de Reposição</h3>
+                </div>
+                <button onclick="closeRestockModal()" class="p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                <p class="text-xs text-slate-600 dark:text-slate-400">
+                    Abaixo estão todos os itens em estado <strong class="text-rose-600 dark:text-rose-400">Crítico (Vermelho)</strong> e <strong class="text-amber-600 dark:text-amber-400">Atenção (Laranja)</strong> de todas as abas.
+                </p>
+                <textarea id="restock-text" rows="11" readonly 
+                    class="w-full p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none resize-none"></textarea>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+                <button onclick="closeRestockModal()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Fechar</button>
+                <button onclick="copyRestockList()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copiar Lista para WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL CONFIRMAÇÃO CUSTOMIZADO (SUBSTITUI CONFIRM/ALERT NATIVOS)        -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">Confirmar Ação</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancelar</button>
+                <button id="confirm-action-btn" class="px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // CONFIGURAÇÃO DO FIREBASE & E-MAILS ADMINISTRADORES AUTORIZADOS
+        // =========================================================================
+        const ALLOWED_ADMIN_EMAILS = [
+            'gabriel@impacthaus.com',
+            'gabriele@impacthaus.com',
+            'maykon@impacthaus.com'
+        ];
+        const ROLLS_OPERATOR_EMAIL = 'luis@impacthaus.com';
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'estoque-9857f';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+                apiKey: "AIzaSyDS-NCLmu_OMW5980syTZG8qZVLUT6Qq3g",
+                authDomain: "estoque-9857f.firebaseapp.com",
+                projectId: "estoque-9857f",
+                storageBucket: "estoque-9857f.firebasestorage.app",
+                messagingSenderId: "261362069129",
+                appId: "1:261362069129:web:a0759b728ccb722b592058",
+                measurementId: "G-GD8ZSFDWKD"
+            };
+
+        const firebaseApp = initializeApp(firebaseConfig);
+        const auth = getAuth(firebaseApp);
+        const db = getFirestore(firebaseApp);
+
+        const STOCK_DOC_REF = doc(db, 'artifacts', appId, 'public', 'data', 'estoque_geral', 'estado_principal');
+
+        let currentUser = null;
+        let isAuthorizedAdmin = false;
+        let isRollsOperator = false;
+        let unsubscribeStockSnapshot = null;
+
+        function checkIsAdmin(user) {
+            if (!user || !user.email) return false;
+            return ALLOWED_ADMIN_EMAILS.includes(user.email.trim().toLowerCase());
+        }
+
+        function checkIsRollsOperator(user) {
+            if (!user || !user.email) return false;
+            return user.email.trim().toLowerCase() === ROLLS_OPERATOR_EMAIL;
+        }
+
+        function canEditTabValues(tab) {
+            if (isAuthorizedAdmin) return true;
+            if (isRollsOperator && tab && tab.id === 'tab-rolos') return true;
+            return false;
+        }
+
+        function updateAuthUI() {
+            const loginScreen = document.getElementById('login-screen');
+            const readonlyBanner = document.getElementById('readonly-banner');
+            const roleBadge = document.getElementById('user-role-badge');
+            const roleDot = document.getElementById('user-role-dot');
+            const emailLabel = document.getElementById('user-email-label');
+            const analyticsSection = document.getElementById('analytics-section');
+
+            // Exige usuário autenticado com e-mail e senha no Firebase
+            const isAuthenticatedWithEmail = Boolean(currentUser && currentUser.email);
+
+            if (isAuthenticatedWithEmail) {
+                loginScreen.classList.add('hidden');
+            } else {
+                loginScreen.classList.remove('hidden');
+            }
+
+            isAuthorizedAdmin = checkIsAdmin(currentUser);
+            isRollsOperator = checkIsRollsOperator(currentUser);
+
+            // Se for o operador restrito de rolos (luis@impacthaus.com), fixa na aba Rolos
+            if (isRollsOperator) {
+                appData.activeTabId = 'tab-rolos';
+            } else if (!isAuthorizedAdmin && appData.activeTabId === 'tab-faturamento') {
+                appData.activeTabId = 'tab-all';
+            }
+
+            // Exibe/oculta controles de criação, edição e exclusão
+            document.querySelectorAll('.admin-only-control').forEach(el => {
+                el.classList.toggle('hidden', !isAuthorizedAdmin);
+            });
+
+            // Oculta gráfico geral para operador exclusivo de Rolos
+            if (analyticsSection) {
+                analyticsSection.classList.toggle('hidden', isRollsOperator);
+            }
+
+            if (isAuthenticatedWithEmail) {
+                readonlyBanner.classList.toggle('hidden', isAuthorizedAdmin || isRollsOperator);
+                roleBadge.classList.remove('hidden');
+                if (isAuthorizedAdmin) {
+                    roleDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                    emailLabel.textContent = currentUser.email;
+                } else if (isRollsOperator) {
+                    roleDot.className = 'w-2 h-2 rounded-full bg-sky-500';
+                    emailLabel.textContent = `${currentUser.email} (Rolos)`;
+                } else {
+                    roleDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                    emailLabel.textContent = `${currentUser.email} (Leitura)`;
+                }
+            } else {
+                readonlyBanner.classList.add('hidden');
+                roleBadge.classList.add('hidden');
+            }
+        }
+
+        window.handleEmailLogin = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errorBox = document.getElementById('login-error-box');
+            const submitBtn = document.getElementById('login-submit-btn');
+
+            errorBox.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span>Autenticando...</span>`;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast('Login realizado com sucesso!');
+            } catch (err) {
+                let msg = 'Não foi possível entrar. Verifique seu e-mail e senha.';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    msg = 'E-mail ou senha incorretos ou não cadastrados no Firebase.';
+                } else if (err.code === 'auth/too-many-requests') {
+                    msg = 'Muitas tentativas seguidas. Aguarde alguns instantes.';
+                }
+                errorBox.textContent = msg;
+                errorBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Entrar com E-mail e Senha</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        window.handleLogout = async function() {
+            isAuthorizedAdmin = false;
+            isRollsOperator = false;
+            if (unsubscribeStockSnapshot) {
+                unsubscribeStockSnapshot();
+                unsubscribeStockSnapshot = null;
+            }
+            try {
+                await signOut(auth);
+            } catch (e) {
+                console.warn(e);
+            }
+            currentUser = null;
+            updateAuthUI();
+        };
+
+        // =========================================================================
+        // SINCRONIZAÇÃO EM TEMPO REAL COM FIRESTORE
+        // =========================================================================
+        async function persistToFirestore(stateObj) {
+            try {
+                await setDoc(STOCK_DOC_REF, stateObj);
+            } catch (err) {
+                console.error('Erro ao salvar no Firestore:', err);
+                showToast('Erro ao sincronizar com o banco de dados.', 'error');
+            }
+        }
+
+        function startFirestoreSync() {
+            if (unsubscribeStockSnapshot) {
+                unsubscribeStockSnapshot();
+            }
+            unsubscribeStockSnapshot = onSnapshot(STOCK_DOC_REF, (docSnap) => {
+                if (docSnap.exists()) {
+                    const cloudData = docSnap.data();
+                    if (cloudData && Array.isArray(cloudData.tabs)) {
+                        const currentActive = appData.activeTabId;
+                        appData = cloudData;
+                        ensureDefaultTabsExist(appData);
+                        ensureTodaySnapshot(appData);
+                        if (isRollsOperator) {
+                            appData.activeTabId = 'tab-rolos';
+                        } else if (currentActive && (currentActive === 'tab-all' || (currentActive === 'tab-faturamento' && isAuthorizedAdmin) || appData.tabs.some(t => t.id === currentActive))) {
+                            appData.activeTabId = currentActive;
+                        }
+                        renderAll();
+                    }
+                } else if (isAuthorizedAdmin) {
+                    ensureDefaultTabsExist(appData);
+                    ensureTodaySnapshot(appData);
+                    persistToFirestore(appData);
+                }
+            }, (err) => {
+                console.error('Erro no listener do Firestore:', err);
+            });
+        }
+
+        function updateRestockBadge() {
+            const badge = document.getElementById('restock-badge');
+            if (!badge) return;
+            let count = 0;
+            appData.tabs.forEach(tab => {
+                if (isRollsOperator && tab.id !== 'tab-rolos') return;
+                tab.items.forEach(item => {
+                    const qty = getCalculatedQuantity(tab, item);
+                    const status = getItemStatus(tab, qty, item);
+                    if (status === 'red' || status === 'orange') count++;
+                });
+            });
+            badge.textContent = count;
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function getOffsetDateStr(daysOffset) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatDateBR(dateStr) {
+            if (!dateStr || !dateStr.includes('-')) return dateStr || '';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function formatCurrencyBRL(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function getDefaultData() {
+            const today = getTodayStr();
+            return {
+                activeTabId: 'tab-all',
+                tabs: [
+                    {
+                        id: 'tab-adesivo',
+                        name: 'Adesivo',
+                        mode: 'cm_to_sheets',
+                        unitLabel: 'folhas',
+                        thresholds: { redMax: 99, orangeMax: 299 },
+                        items: [
+                            { id: 'ad-a4', name: 'Adesivo A4', gsm: 170, sheetsPerCm: 55, inputValue: 0, tag: 'A4' },
+                            { id: 'ad-a3', name: 'Adesivo A3', gsm: 170, sheetsPerCm: 55, inputValue: 0, tag: 'A3' },
+                            { id: 'ad-sa3', name: 'Adesivo Super A3', gsm: 170, sheetsPerCm: 55, inputValue: 0, tag: 'Super A3' }
+                        ]
+                    },
+                    {
+                        id: 'tab-sulfite',
+                        name: 'Sulfite',
+                        mode: 'cm_to_sheets',
+                        unitLabel: 'folhas',
+                        thresholds: { redMax: 99, orangeMax: 299 },
+                        items: [
+                            { id: 'su-a4-75', name: 'Sulfite A4 75g', gsm: 75, sheetsPerCm: 105, inputValue: 0, tag: 'A4' },
+                            { id: 'su-a4-90', name: 'Sulfite A4 90g', gsm: 90, sheetsPerCm: 91, inputValue: 0, tag: 'A4' },
+                            { id: 'su-a3-75', name: 'Sulfite A3 75g', gsm: 75, sheetsPerCm: 105, inputValue: 0, tag: 'A3' },
+                            { id: 'su-a3-90', name: 'Sulfite A3 90g', gsm: 90, sheetsPerCm: 91, inputValue: 0, tag: 'A3' }
+                        ]
+                    },
+                    {
+                        id: 'tab-couche',
+                        name: 'Couchê',
+                        mode: 'cm_to_sheets',
+                        unitLabel: 'folhas',
+                        thresholds: { redMax: 99, orangeMax: 299 },
+                        items: [
+                            { id: 'co-a5-115', name: 'Couchê A5 115g', gsm: 115, sheetsPerCm: 100, inputValue: 0, tag: 'A5' },
+                            { id: 'co-a5-180', name: 'Couchê A5 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'A5' },
+                            { id: 'co-a5-250', name: 'Couchê A5 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'A5' },
+                            { id: 'co-a4-115', name: 'Couchê A4 115g', gsm: 115, sheetsPerCm: 100, inputValue: 0, tag: 'A4' },
+                            { id: 'co-a4-180', name: 'Couchê A4 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'A4' },
+                            { id: 'co-a4-250', name: 'Couchê A4 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'A4' },
+                            { id: 'co-a3-115', name: 'Couchê A3 115g', gsm: 115, sheetsPerCm: 100, inputValue: 0, tag: 'A3' },
+                            { id: 'co-a3-180', name: 'Couchê A3 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'A3' },
+                            { id: 'co-a3-250', name: 'Couchê A3 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'A3' },
+                            { id: 'co-sa3-115', name: 'Couchê Super A3 115g', gsm: 115, sheetsPerCm: 100, inputValue: 0, tag: 'Super A3' },
+                            { id: 'co-sa3-180', name: 'Couchê Super A3 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'Super A3' },
+                            { id: 'co-sa3-250', name: 'Couchê Super A3 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'Super A3' }
+                        ]
+                    },
+                    {
+                        id: 'tab-offset',
+                        name: 'Offset',
+                        mode: 'cm_to_sheets',
+                        unitLabel: 'folhas',
+                        thresholds: { redMax: 99, orangeMax: 299 },
+                        items: [
+                            { id: 'of-a4-90', name: 'Offset A4 90g', gsm: 90, sheetsPerCm: 91, inputValue: 0, tag: 'A4' },
+                            { id: 'of-a4-180', name: 'Offset A4 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'A4' },
+                            { id: 'of-a4-250', name: 'Offset A4 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'A4' }
+                        ]
+                    },
+                    {
+                        id: 'tab-rolos',
+                        name: 'Rolos',
+                        mode: 'direct_unit',
+                        unitLabel: 'rolos',
+                        thresholds: { redMax: 0, orangeMax: 1 },
+                        items: [
+                            { id: 'rl-lona', name: 'Lona', inputValue: 0, rollLevel: 10, tag: 'Mídia' },
+                            { id: 'rl-vinil-brilho', name: 'Adesivo Vinil Brilho', inputValue: 0, rollLevel: 10, tag: 'Vinil' },
+                            { id: 'rl-vinil-fosco', name: 'Adesivo Vinil Fosco', inputValue: 0, rollLevel: 10, tag: 'Vinil' },
+                            { id: 'rl-transparente', name: 'Adesivo Transparente', inputValue: 0, rollLevel: 10, tag: 'Vinil' },
+                            { id: 'rl-jateado', name: 'Adesivo Jateado', inputValue: 0, rollLevel: 10, tag: 'Vinil' },
+                            { id: 'rl-foto-brilho', name: 'Fotográfico Brilho', inputValue: 0, rollLevel: 10, tag: 'Foto' },
+                            { id: 'rl-foto-fosco', name: 'Fotográfico Fosco', inputValue: 0, rollLevel: 10, tag: 'Foto' }
+                        ]
+                    },
+                    {
+                        id: 'tab-laminacoes',
+                        name: 'Laminações',
+                        mode: 'direct_unit',
+                        unitLabel: 'rolos',
+                        thresholds: { redMax: 0, orangeMax: 1 },
+                        items: [
+                            { id: 'lam-brilho', name: 'Brilho', inputValue: 0, rollLevel: 10, tag: 'Laminação' },
+                            { id: 'lam-fosco', name: 'Fosco', inputValue: 0, rollLevel: 10, tag: 'Laminação' },
+                            { id: 'lam-holografico', name: 'Holográfico', inputValue: 0, rollLevel: 10, tag: 'Laminação' }
+                        ]
+                    }
+                ],
+                history: {
+                    [today]: {}
+                },
+                purchases: []
+            };
+        }
+
+        function ensureDefaultTabsExist(stateObj) {
+            if (!stateObj.tabs) stateObj.tabs = [];
+            if (!Array.isArray(stateObj.purchases)) stateObj.purchases = [];
+            const defaults = getDefaultData();
+
+            defaults.tabs.forEach((defTab, idx) => {
+                let existing = stateObj.tabs.find(t => t.id === defTab.id);
+                if (!existing) {
+                    stateObj.tabs.splice(Math.min(idx, stateObj.tabs.length), 0, JSON.parse(JSON.stringify(defTab)));
+                } else {
+                    defTab.items.forEach(defItem => {
+                        if (!existing.items.some(i => i.id === defItem.id)) {
+                            existing.items.push(JSON.parse(JSON.stringify(defItem)));
+                        }
+                    });
+                }
+            });
+
+            stateObj.tabs.forEach(tab => {
+                if (tab.mode === 'direct_unit') {
+                    tab.items.forEach(item => {
+                        if (typeof item.rollLevel !== 'number' || isNaN(item.rollLevel)) {
+                            item.rollLevel = 10;
+                        }
+                    });
+                }
+            });
+        }
+
+        function ensureTodaySnapshot(stateObj) {
+            const today = getTodayStr();
+            if (!stateObj.history) stateObj.history = {};
+            if (!stateObj.history[today]) {
+                stateObj.history[today] = {};
+            }
+            stateObj.tabs.forEach(tab => {
+                tab.items.forEach(item => {
+                    if (stateObj.history[today][item.id] === undefined) {
+                        stateObj.history[today][item.id] = getCalculatedQuantity(tab, item);
+                    }
+                });
+            });
+        }
+
+        const STORAGE_KEY = 'impacthaus_estoque_local_v1';
+        let appData = loadData();
+        let activeStatusFilter = 'all';
+        let activeTagFilter = 'ALL';
+        let searchQuery = '';
+        let chartPeriod = 'all';
+        let fatPeriod = 'all';
+        let stockChartInstance = null;
+        let faturamentoChartInstance = null;
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    ensureDefaultTabsExist(parsed);
+                    ensureTodaySnapshot(parsed);
+                    return parsed;
+                }
+            } catch (e) {
+                console.warn('Erro ao ler localStorage:', e);
+            }
+            const def = getDefaultData();
+            ensureTodaySnapshot(def);
+            return def;
+        }
+
+        function saveData(skipCloud = false) {
+            const today = getTodayStr();
+            if (!appData.history) appData.history = {};
+            if (!appData.history[today]) appData.history[today] = {};
+
+            appData.tabs.forEach(tab => {
+                tab.items.forEach(item => {
+                    appData.history[today][item.id] = getCalculatedQuantity(tab, item);
+                });
+            });
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.warn('Erro ao salvar localStorage:', e);
+            }
+
+            if (!skipCloud && (isAuthorizedAdmin || isRollsOperator)) {
+                persistToFirestore(appData);
+            }
+        }
+
+        // =========================================================================
+        // CÁLCULOS DE QUANTIDADE, STATUS E CORES (INCLUINDO NÍVEL 1–10 DOS ROLOS)
+        // =========================================================================
+        function getCalculatedQuantity(tab, item) {
+            const val = parseFloat(item.inputValue) || 0;
+            if (tab.mode === 'cm_to_sheets') {
+                const spc = parseFloat(item.sheetsPerCm) || 50;
+                return Math.round(val * spc);
+            }
+            return Math.round(val);
+        }
+
+        function getItemStatus(tab, qty, item) {
+            const redMax = tab.thresholds ? Number(tab.thresholds.redMax) : 99;
+            const orangeMax = tab.thresholds ? Number(tab.thresholds.orangeMax) : 299;
+
+            if (tab.mode === 'direct_unit' && item) {
+                const lvl = typeof item.rollLevel === 'number' ? item.rollLevel : 10;
+                if (qty <= redMax) return 'red';
+                if (lvl <= 3) return 'red';
+                if (qty <= orangeMax && lvl <= 7) return 'orange';
+                if (lvl <= 7) return 'orange';
+                return 'green';
+            }
+
+            if (qty <= redMax) return 'red';
+            if (qty <= orangeMax) return 'orange';
+            return 'green';
+        }
+
+        function getStatusTheme(status) {
+            if (status === 'red') {
+                return {
+                    cardBg: 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-300 dark:border-rose-800/80',
+                    badgeBg: 'bg-rose-600 text-white',
+                    badgeText: 'Crítico / Repor',
+                    numberColor: 'text-rose-700 dark:text-rose-400',
+                    accentRing: 'focus:ring-rose-500 border-rose-300 dark:border-rose-700'
+                };
+            }
+            if (status === 'orange') {
+                return {
+                    cardBg: 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800/80',
+                    badgeBg: 'bg-amber-500 text-white',
+                    badgeText: 'Atenção / Médio',
+                    numberColor: 'text-amber-700 dark:text-amber-400',
+                    accentRing: 'focus:ring-amber-500 border-amber-300 dark:border-amber-700'
+                };
+            }
+            return {
+                cardBg: 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-300 dark:border-emerald-800/70',
+                badgeBg: 'bg-emerald-600 text-white',
+                badgeText: 'Estoque Ideal',
+                numberColor: 'text-emerald-700 dark:text-emerald-400',
+                accentRing: 'focus:ring-emerald-500 border-emerald-300 dark:border-emerald-700'
+            };
+        }
+
+        function getRollLevelMeta(level) {
+            const lvl = Math.max(1, Math.min(10, Number(level) || 10));
+            if (lvl <= 3) {
+                return { label: 'Ruim (Acabando)', colorClass: 'bg-rose-600 text-white border-rose-600', textClass: 'text-rose-600 dark:text-rose-400' };
+            }
+            if (lvl <= 7) {
+                return { label: 'Médio', colorClass: 'bg-amber-500 text-white border-amber-500', textClass: 'text-amber-600 dark:text-amber-400' };
+            }
+            return { label: 'Bom (Cheio)', colorClass: 'bg-emerald-600 text-white border-emerald-600', textClass: 'text-emerald-600 dark:text-emerald-400' };
+        }
+
+        function getPreviousDayQuantity(itemId) {
+            if (!appData.history) return null;
+            const today = getTodayStr();
+            const dates = Object.keys(appData.history).filter(d => d < today).sort();
+            if (dates.length === 0) return null;
+            const lastDate = dates[dates.length - 1];
+            const val = appData.history[lastDate][itemId];
+            return val !== undefined ? Number(val) : null;
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO PRINCIPAL (ABAS, KPIs, CARDS, GRÁFICO E FATURAMENTO)
+        // =========================================================================
+        function renderAll() {
+            const stockWrapper = document.getElementById('stock-main-wrapper');
+            const fatSection = document.getElementById('faturamento-section');
+            const isFatActive = appData.activeTabId === 'tab-faturamento' && isAuthorizedAdmin;
+
+            if (stockWrapper) stockWrapper.classList.toggle('hidden', isFatActive);
+            if (fatSection) fatSection.classList.toggle('hidden', !isFatActive);
+
+            renderTabs();
+            updateRestockBadge();
+
+            if (isFatActive) {
+                renderFaturamento();
+            } else {
+                renderDashboard();
+                if (!isRollsOperator) {
+                    populateChartSelector();
+                    renderAnalytics();
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabs-container');
+            if (!container) return;
+
+            let html = '';
+
+            if (!isRollsOperator) {
+                const isAllActive = appData.activeTabId === 'tab-all';
+                html += `
+                    <button onclick="selectTab('tab-all')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
+                        isAllActive
+                            ? 'border-sky-600 text-sky-600 dark:text-sky-400 bg-sky-50/60 dark:bg-sky-950/40'
+                            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                    }">
+                        <span>Todos</span>
+                    </button>
+                `;
+            }
+
+            appData.tabs.forEach(tab => {
+                if (isRollsOperator && tab.id !== 'tab-rolos') return;
+                const isActive = appData.activeTabId === tab.id;
+                let alertCount = 0;
+                tab.items.forEach(it => {
+                    const st = getItemStatus(tab, getCalculatedQuantity(tab, it), it);
+                    if (st === 'red') alertCount++;
+                });
+
+                html += `
+                    <button onclick="selectTab('${tab.id}')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
+                        isActive
+                            ? 'border-sky-600 text-sky-600 dark:text-sky-400 bg-sky-50/60 dark:bg-sky-950/40'
+                            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                    }">
+                        <span>${tab.name}</span>
+                        ${alertCount > 0 ? `<span class="px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-rose-600 text-white">${alertCount}</span>` : ''}
+                    </button>
+                `;
+            });
+
+            if (isAuthorizedAdmin) {
+                const isFatActive = appData.activeTabId === 'tab-faturamento';
+                html += `
+                    <button onclick="selectTab('tab-faturamento')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
+                        isFatActive
+                            ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-50/60 dark:bg-indigo-950/40'
+                            : 'border-transparent text-indigo-600/80 dark:text-indigo-400/80 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30'
+                    }">
+                        <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                        <span>Faturamento</span>
+                    </button>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        window.selectTab = function(tabId) {
+            if (isRollsOperator && tabId !== 'tab-rolos') return;
+            if (tabId === 'tab-faturamento' && !isAuthorizedAdmin) return;
+            appData.activeTabId = tabId;
+            activeTagFilter = 'ALL';
+            renderAll();
+        };
+
+        function getVisibleEntries() {
+            const entries = [];
+            const isAll = appData.activeTabId === 'tab-all';
+
+            appData.tabs.forEach(tab => {
+                if (isRollsOperator && tab.id !== 'tab-rolos') return;
+                if (!isAll && tab.id !== appData.activeTabId) return;
+
+                tab.items.forEach(item => {
+                    const qty = getCalculatedQuantity(tab, item);
+                    const status = getItemStatus(tab, qty, item);
+                    entries.push({ tab, item, qty, status });
+                });
+            });
+
+            return entries;
+        }
+
+        function renderDashboard() {
+            const allEntries = getVisibleEntries();
+            const isAll = appData.activeTabId === 'tab-all';
+            const activeTab = appData.tabs.find(t => t.id === appData.activeTabId);
+
+            // Contadores KPI
+            let cAll = allEntries.length;
+            let cRed = 0, cOrange = 0, cGreen = 0;
+            allEntries.forEach(e => {
+                if (e.status === 'red') cRed++;
+                else if (e.status === 'orange') cOrange++;
+                else cGreen++;
+            });
+
+            document.getElementById('count-all').textContent = cAll;
+            document.getElementById('count-red').textContent = cRed;
+            document.getElementById('count-orange').textContent = cOrange;
+            document.getElementById('count-green').textContent = cGreen;
+
+            // Regras na legenda dos KPIs
+            const redRuleEl = document.getElementById('label-red-rule');
+            const orangeRuleEl = document.getElementById('label-orange-rule');
+            const greenRuleEl = document.getElementById('label-green-rule');
+            const legendEl = document.getElementById('active-tab-legend');
+
+            if (activeTab && activeTab.mode === 'direct_unit') {
+                redRuleEl.textContent = '0 rolos ou nível 1–3';
+                orangeRuleEl.textContent = '1 rolo ou nível 4–7';
+                greenRuleEl.textContent = '2+ rolos e nível 8–10';
+                legendEl.textContent = `Aba ${activeTab.name}: Controle por quantidade de rolos + nível de metragem (1 a 10).`;
+            } else {
+                redRuleEl.textContent = '< 100 fls';
+                orangeRuleEl.textContent = '100–299 fls';
+                greenRuleEl.textContent = '300+ fls';
+                legendEl.textContent = isAll
+                    ? 'Exibindo todas as categorias de estoque.'
+                    : `Aba ${activeTab ? activeTab.name : ''}: Digite a altura em cm para calcular automaticamente a média de folhas.`;
+            }
+
+            // Destaque dos KPIs ativos
+            ['all', 'red', 'orange', 'green'].forEach(st => {
+                const btn = document.getElementById(`kpi-${st}`);
+                const pill = document.getElementById(`pill-status-${st}`);
+                const isSel = activeStatusFilter === st;
+                if (btn) {
+                    btn.classList.toggle('ring-2', isSel);
+                    btn.classList.toggle('ring-sky-500', isSel);
+                }
+                if (pill) {
+                    pill.className = isSel
+                        ? 'status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-sky-600 text-white shadow-sm transition whitespace-nowrap'
+                        : 'status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap';
+                }
+            });
+
+            // Botão contextual "Adicionar em [Aba]"
+            const quickAddBtn = document.getElementById('quick-add-item-btn');
+            if (quickAddBtn) {
+                const label = isAll || !activeTab ? 'Adicionar Item' : `Adicionar em ${activeTab.name}`;
+                quickAddBtn.innerHTML = `<i data-lucide="plus" class="w-3.5 h-3.5"></i><span>${label}</span>`;
+            }
+
+            // Filtros contextuais de Formato (Ocultos na aba Rolos e Laminações)
+            const formatWrapper = document.getElementById('format-filters-wrapper');
+            const subContainer = document.getElementById('subfilters-container');
+            const isDirectUnitTab = activeTab && activeTab.mode === 'direct_unit';
+
+            if (isDirectUnitTab) {
+                formatWrapper.classList.add('hidden');
+            } else {
+                formatWrapper.classList.remove('hidden');
+                const availableTags = ['A5', 'A4', 'A3', 'Super A3'];
+                const tagCounts = { ALL: allEntries.length };
+                availableTags.forEach(t => {
+                    tagCounts[t] = allEntries.filter(e => (e.item.tag || '').toLowerCase() === t.toLowerCase()).length;
+                });
+
+                let chipsHtml = `
+                    <button onclick="setTagFilter('ALL')" class="px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                        activeTagFilter === 'ALL'
+                            ? 'bg-sky-600 text-white shadow-sm'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    }">Todos (${tagCounts.ALL})</button>
+                `;
+
+                availableTags.forEach(t => {
+                    if (tagCounts[t] > 0 || isAll) {
+                        const isTagSel = activeTagFilter.toLowerCase() === t.toLowerCase();
+                        chipsHtml += `
+                            <button onclick="setTagFilter('${t}')" class="px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                                isTagSel
+                                    ? 'bg-sky-600 text-white shadow-sm'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                            }">${t} (${tagCounts[t]})</button>
+                        `;
+                    }
+                });
+
+                subContainer.innerHTML = chipsHtml;
+            }
+
+            // Filtragem final dos cards
+            const filtered = allEntries.filter(e => {
+                if (activeStatusFilter !== 'all' && e.status !== activeStatusFilter) return false;
+                if (!isDirectUnitTab && activeTagFilter !== 'ALL') {
+                    if ((e.item.tag || '').toLowerCase() !== activeTagFilter.toLowerCase()) return false;
+                }
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase();
+                    const hay = `${e.item.name} ${e.tab.name} ${e.item.tag || ''} ${e.item.gsm || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            // Atualiza contador e botão limpar filtros
+            document.getElementById('filtered-results-counter').textContent = `Exibindo ${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'}`;
+            const hasFilter = activeStatusFilter !== 'all' || activeTagFilter !== 'ALL' || searchQuery.trim() !== '';
+            document.getElementById('reset-all-filters-btn').classList.toggle('hidden', !hasFilter);
+            document.getElementById('clear-search-btn').classList.toggle('hidden', searchQuery.trim() === '');
+
+            // Renderiza Cards
+            const grid = document.getElementById('items-grid');
+            const empty = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(({ tab, item, qty, status }) => {
+                const theme = getStatusTheme(status);
+                const editable = canEditTabValues(tab);
+                const prevQty = getPreviousDayQuantity(item.id);
+                let deltaBadge = '';
+                if (prevQty !== null) {
+                    const diff = qty - prevQty;
+                    if (diff < 0) {
+                        deltaBadge = `<span class="text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-100/80 dark:bg-rose-950/70 px-2 py-0.5 rounded-md">${diff} ${tab.unitLabel} hoje</span>`;
+                    } else if (diff > 0) {
+                        deltaBadge = `<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100/80 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md">+${diff} ${tab.unitLabel} hoje</span>`;
+                    }
+                }
+
+                if (tab.mode === 'cm_to_sheets') {
+                    return `
+                        <div class="card-transition rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3 ${theme.cardBg}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        ${isAll ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-900/10 dark:bg-white/10 text-slate-700 dark:text-slate-200">${tab.name}</span>` : ''}
+                                        ${item.tag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">${item.tag}</span>` : ''}
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${theme.badgeBg}">${theme.badgeText}</span>
+                                    </div>
+                                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">${item.name}</h3>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${item.gsm ? `${item.gsm}g/m² • ` : ''}~${item.sheetsPerCm} fls/cm</p>
+                                </div>
+                                ${isAuthorizedAdmin ? `
+                                    <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800 transition" title="Editar Item">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <div class="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Altura (cm):</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" step="0.1" min="0" value="${item.inputValue || 0}"
+                                            ${editable ? `onchange="updateItemCmValue('${tab.id}', '${item.id}', this.value)"` : 'disabled'}
+                                            class="w-24 px-2.5 py-1.5 text-right font-extrabold text-sm bg-slate-50 dark:bg-slate-800 border rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 ${theme.accentRing}">
+                                        <span class="text-xs font-bold text-slate-400">cm</span>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-baseline justify-between">
+                                    <div>
+                                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">Média estimada:</span>
+                                        ${deltaBadge}
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-2xl font-black ${theme.numberColor}">${qty.toLocaleString('pt-BR')}</span>
+                                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">fls</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Modo Direto (Rolos e Laminações com indicador de metragem 1 a 10)
+                const rollLvl = typeof item.rollLevel === 'number' ? item.rollLevel : 10;
+                const lvlMeta = getRollLevelMeta(rollLvl);
+                let levelButtonsHtml = '';
+                for (let n = 1; n <= 10; n++) {
+                    const isSelected = rollLvl === n;
+                    let btnStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+                    if (isSelected) {
+                        if (n <= 3) btnStyle = 'bg-rose-600 text-white border-rose-600 shadow-sm scale-105';
+                        else if (n <= 7) btnStyle = 'bg-amber-500 text-white border-amber-500 shadow-sm scale-105';
+                        else btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm scale-105';
+                    }
+                    levelButtonsHtml += `
+                        <button type="button" ${editable ? `onclick="updateRollLevel('${tab.id}', '${item.id}', ${n})"` : 'disabled'}
+                            class="h-7 rounded-lg text-[11px] font-extrabold border transition ${btnStyle}">
+                            ${n}
+                        </button>
+                    `;
+                }
+
+                return `
+                    <div class="card-transition rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3 ${theme.cardBg}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    ${isAll ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-900/10 dark:bg-white/10 text-slate-700 dark:text-slate-200">${tab.name}</span>` : ''}
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${theme.badgeBg}">${theme.badgeText}</span>
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">${item.name}</h3>
+                                <div class="mt-0.5">${deltaBadge}</div>
+                            </div>
+                            ${isAuthorizedAdmin ? `
+                                <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800 transition" title="Editar Item">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        <div class="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                            <!-- Contagem de Rolos -->
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Qtd. Rolos:</span>
+                                <div class="flex items-center gap-2">
+                                    ${editable ? `
+                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-black text-base flex items-center justify-center transition active:scale-90">-</button>
+                                    ` : ''}
+                                    <span class="min-w-[2.5rem] text-center text-2xl font-black ${theme.numberColor}">${qty}</span>
+                                    ${editable ? `
+                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-black text-base flex items-center justify-center transition active:scale-90">+</button>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Nível de Metragem (1 a 10) -->
+                            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="font-bold text-slate-500 dark:text-slate-400">Nível de Metragem (1–10):</span>
+                                    <span class="font-extrabold ${lvlMeta.textClass}">${rollLvl}/10 • ${lvlMeta.label}</span>
+                                </div>
+                                <div class="grid grid-cols-10 gap-1">
+                                    ${levelButtonsHtml}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // AÇÕES DE ATUALIZAÇÃO DE ESTOQUE (COM TRAVA DE PERMISSÃO)
+        // =========================================================================
+        window.updateItemCmValue = function(tabId, itemId, rawVal) {
+            const tab = appData.tabs.find(t => t.id === tabId);
+            if (!tab || !canEditTabValues(tab)) return;
+            const item = tab.items.find(i => i.id === itemId);
+            if (!item) return;
+            const parsed = Math.max(0, parseFloat(String(rawVal).replace(',', '.')) || 0);
+            item.inputValue = parsed;
+            saveData();
+            renderAll();
+        };
+
+        window.adjustDirectUnit = function(tabId, itemId, delta) {
+            const tab = appData.tabs.find(t => t.id === tabId);
+            if (!tab || !canEditTabValues(tab)) return;
+            const item = tab.items.find(i => i.id === itemId);
+            if (!item) return;
+            const current = parseInt(item.inputValue, 10) || 0;
+            item.inputValue = Math.max(0, current + delta);
+            saveData();
+            renderAll();
+        };
+
+        window.updateRollLevel = function(tabId, itemId, level) {
+            const tab = appData.tabs.find(t => t.id === tabId);
+            if (!tab || !canEditTabValues(tab)) return;
+            const item = tab.items.find(i => i.id === itemId);
+            if (!item) return;
+            item.rollLevel = Math.max(1, Math.min(10, Number(level)));
+            saveData();
+            renderAll();
+        };
+
+        window.setStatusFilter = function(status) {
+            activeStatusFilter = status;
+            renderDashboard();
+            lucide.createIcons();
+        };
+
+        window.setTagFilter = function(tag) {
+            activeTagFilter = tag;
+            renderDashboard();
+            lucide.createIcons();
+        };
+
+        window.handleSearch = function(val) {
+            searchQuery = val;
+            renderDashboard();
+            lucide.createIcons();
+        };
+
+        window.clearSearch = function() {
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            renderDashboard();
+            lucide.createIcons();
+        };
+
+        window.resetFilters = function() {
+            activeStatusFilter = 'all';
+            activeTagFilter = 'ALL';
+            searchQuery = '';
+            const si = document.getElementById('search-input');
+            if (si) si.value = '';
+            renderDashboard();
+            lucide.createIcons();
+        };
+
+        // =========================================================================
+        // GRÁFICO DE PONTOS & EVOLUÇÃO DIÁRIA DO ESTOQUE
+        // =========================================================================
+        function populateChartSelector() {
+            const sel = document.getElementById('chart-item-selector');
+            if (!sel) return;
+            const prev = sel.value || 'ALL_SHEETS';
+            let html = `
+                <option value="ALL_SHEETS">Todos os Papéis (Total em Folhas)</option>
+                <option value="ALL_ROLLS">Todos os Rolos & Laminações (Total)</option>
+            `;
+            appData.tabs.forEach(tab => {
+                html += `<optgroup label="${tab.name}">`;
+                tab.items.forEach(item => {
+                    html += `<option value="${item.id}">${item.name} (${tab.unitLabel})</option>`;
+                });
+                html += `</optgroup>`;
+            });
+            sel.innerHTML = html;
+            if ([...sel.options].some(o => o.value === prev)) {
+                sel.value = prev;
+            }
+        }
+
+        window.setChartPeriod = function(period) {
+            chartPeriod = period;
+            const customBox = document.getElementById('custom-date-range');
+            if (customBox) customBox.classList.toggle('hidden', period !== 'custom');
+            renderAnalytics();
+        };
+
+        function filterDatesByPeriod(allDates, period, startId, endId) {
+            const today = getTodayStr();
+            if (period === 'today') return allDates.filter(d => d === today);
+            if (period === 'yesterday') {
+                const y = getOffsetDateStr(-1);
+                return allDates.filter(d => d === y);
+            }
+            if (period === '3d') {
+                const min = getOffsetDateStr(-2);
+                return allDates.filter(d => d >= min && d <= today);
+            }
+            if (period === '7d') {
+                const min = getOffsetDateStr(-6);
+                return allDates.filter(d => d >= min && d <= today);
+            }
+            if (period === '30d') {
+                const min = getOffsetDateStr(-29);
+                return allDates.filter(d => d >= min && d <= today);
+            }
+            if (period === 'custom') {
+                const s = document.getElementById(startId)?.value;
+                const e = document.getElementById(endId)?.value;
+                return allDates.filter(d => (!s || d >= s) && (!e || d <= e));
+            }
+            return allDates;
+        }
+
+        function renderAnalytics() {
+            if (!appData.history) return;
+            const allDates = Object.keys(appData.history).sort();
+            const firstLabel = document.getElementById('first-record-date-label');
+            if (firstLabel && allDates.length > 0) {
+                firstLabel.textContent = formatDateBR(allDates[0]);
+            }
+
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                const active = btn.dataset.period === chartPeriod;
+                btn.className = active
+                    ? 'period-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition whitespace-nowrap'
+                    : 'period-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap';
+            });
+
+            const selVal = document.getElementById('chart-item-selector')?.value || 'ALL_SHEETS';
+            const filteredDates = filterDatesByPeriod(allDates, chartPeriod, 'custom-date-start', 'custom-date-end');
+
+            let unitText = 'folhas';
+            if (selVal === 'ALL_ROLLS') {
+                unitText = 'rolos';
+            } else if (selVal !== 'ALL_SHEETS') {
+                const foundTab = appData.tabs.find(t => t.items.some(i => i.id === selVal));
+                if (foundTab) unitText = foundTab.unitLabel;
+            }
+
+            const series = filteredDates.map(date => {
+                const dayRecord = appData.history[date] || {};
+                let total = 0;
+                if (selVal === 'ALL_SHEETS') {
+                    appData.tabs.filter(t => t.mode === 'cm_to_sheets').forEach(t => {
+                        t.items.forEach(i => { total += Number(dayRecord[i.id] || 0); });
+                    });
+                } else if (selVal === 'ALL_ROLLS') {
+                    appData.tabs.filter(t => t.mode === 'direct_unit').forEach(t => {
+                        t.items.forEach(i => { total += Number(dayRecord[i.id] || 0); });
+                    });
+                } else {
+                    total = Number(dayRecord[selVal] || 0);
+                }
+                return { date, value: total };
+            });
+
+            let consumed = 0;
+            let restocked = 0;
+            for (let i = 1; i < series.length; i++) {
+                const diff = series[i].value - series[i - 1].value;
+                if (diff < 0) consumed += Math.abs(diff);
+                else if (diff > 0) restocked += diff;
+            }
+            const net = restocked - consumed;
+
+            document.getElementById('stat-consumed').textContent = `-${consumed.toLocaleString('pt-BR')}`;
+            document.getElementById('stat-restocked').textContent = `+${restocked.toLocaleString('pt-BR')}`;
+            document.getElementById('stat-net').textContent = `${net > 0 ? '+' : ''}${net.toLocaleString('pt-BR')}`;
+            document.getElementById('stat-unit-1').textContent = unitText;
+            document.getElementById('stat-unit-2').textContent = unitText;
+            document.getElementById('stat-unit-3').textContent = unitText;
+
+            // Tabela diária
+            const tbody = document.getElementById('daily-history-tbody');
+            if (tbody) {
+                tbody.innerHTML = [...series].reverse().map((pt, idx, arr) => {
+                    const prev = arr[idx + 1];
+                    const diff = prev ? pt.value - prev.value : 0;
+                    let diffHtml = '<span class="text-slate-400">Registro inicial</span>';
+                    let statusHtml = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Base</span>';
+                    if (prev) {
+                        if (diff < 0) {
+                            diffHtml = `<span class="font-bold text-rose-600 dark:text-rose-400">${diff.toLocaleString('pt-BR')} ${unitText}</span>`;
+                            statusHtml = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400">Consumo</span>';
+                        } else if (diff > 0) {
+                            diffHtml = `<span class="font-bold text-emerald-600 dark:text-emerald-400">+${diff.toLocaleString('pt-BR')} ${unitText}</span>`;
+                            statusHtml = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">Reposição</span>';
+                        } else {
+                            diffHtml = '<span class="text-slate-500">Sem alteração (0)</span>';
+                            statusHtml = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Estável</span>';
+                        }
+                    }
+                    return `
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                            <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">${formatDateBR(pt.date)}</td>
+                            <td class="py-3 px-4 font-extrabold text-slate-900 dark:text-white">${pt.value.toLocaleString('pt-BR')} ${unitText}</td>
+                            <td class="py-3 px-4">${diffHtml}</td>
+                            <td class="py-3 px-4 text-right">${statusHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Chart.js
+            const canvas = document.getElementById('stock-line-chart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const isDark = document.documentElement.classList.contains('dark');
+            const pointColors = series.map((pt, i) => {
+                if (i === 0) return '#0ea5e9';
+                const diff = pt.value - series[i - 1].value;
+                if (diff < 0) return '#e11d48';
+                if (diff > 0) return '#10b981';
+                return '#0ea5e9';
+            });
+
+            if (stockChartInstance) stockChartInstance.destroy();
+            stockChartInstance = new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: series.map(s => formatDateBR(s.date)),
+                    datasets: [{
+                        label: `Saldo (${unitText})`,
+                        data: series.map(s => s.value),
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(14, 165, 233, 0.12)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.25,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: pointColors,
+                        pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)' },
+                            ticks: { color: isDark ? '#94a3b8' : '#475569', font: { weight: '600' } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)' },
+                            ticks: { color: isDark ? '#94a3b8' : '#475569', font: { weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.saveDailySnapshot = function(notify = false) {
+            if (!isAuthorizedAdmin) return;
+            saveData();
+            renderAnalytics();
+            if (notify) showToast('Fechamento do dia salvo no histórico!');
+        };
+
+        window.openHistoryModal = function() {
+            if (!isAuthorizedAdmin) return;
+            document.getElementById('snapshot-target-date').value = getTodayStr();
+            renderHistorySnapshotsList();
+            document.getElementById('history-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeHistoryModal = function() {
+            document.getElementById('history-modal').classList.add('hidden');
+        };
+
+        function renderHistorySnapshotsList() {
+            const list = document.getElementById('modal-snapshots-list');
+            const dates = Object.keys(appData.history || {}).sort().reverse();
+            list.innerHTML = dates.map(d => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span class="text-xs font-bold text-slate-800 dark:text-white">${formatDateBR(d)}</span>
+                    <button onclick="deleteSnapshotDate('${d}')" class="text-xs font-bold text-rose-600 hover:underline">Excluir data</button>
+                </div>
+            `).join('');
+        }
+
+        window.saveSnapshotForCustomDate = function() {
+            if (!isAuthorizedAdmin) return;
+            const dateVal = document.getElementById('snapshot-target-date').value;
+            if (!dateVal) return;
+            if (!appData.history) appData.history = {};
+            appData.history[dateVal] = {};
+            appData.tabs.forEach(tab => {
+                tab.items.forEach(item => {
+                    appData.history[dateVal][item.id] = getCalculatedQuantity(tab, item);
+                });
+            });
+            saveData();
+            renderHistorySnapshotsList();
+            renderAnalytics();
+            showToast(`Medição salva para ${formatDateBR(dateVal)}!`);
+        };
+
+        window.deleteSnapshotDate = function(dateStr) {
+            if (!isAuthorizedAdmin) return;
+            delete appData.history[dateStr];
+            ensureTodaySnapshot(appData);
+            saveData();
+            renderHistorySnapshotsList();
+            renderAnalytics();
+        };
+
+        // =========================================================================
+        // MÓDULO DE FATURAMENTO & COMPRAS (EXCLUSIVO ADMIN)
+        // =========================================================================
+        window.setFatPeriod = function(period) {
+            fatPeriod = period;
+            const box = document.getElementById('fat-custom-range');
+            if (box) box.classList.toggle('hidden', period !== 'custom');
+            renderFaturamento();
+        };
+
+        function renderFaturamento() {
+            if (!isAuthorizedAdmin) return;
+            if (!Array.isArray(appData.purchases)) appData.purchases = [];
+
+            // Popula filtro de materiais
+            const itemFilterSel = document.getElementById('fat-item-filter');
+            const prevFilter = itemFilterSel.value || 'ALL';
+            let opts = `<option value="ALL">Todos os Materiais e Categorias</option>`;
+            appData.tabs.forEach(tab => {
+                opts += `<optgroup label="${tab.name}">`;
+                tab.items.forEach(item => {
+                    opts += `<option value="${item.id}">${item.name}</option>`;
+                });
+                opts += `</optgroup>`;
+            });
+            itemFilterSel.innerHTML = opts;
+            if ([...itemFilterSel.options].some(o => o.value === prevFilter)) {
+                itemFilterSel.value = prevFilter;
+            }
+
+            document.querySelectorAll('.fat-period-btn').forEach(btn => {
+                const active = btn.dataset.fperiod === fatPeriod;
+                btn.className = active
+                    ? 'fat-period-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition whitespace-nowrap'
+                    : 'fat-period-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap';
+            });
+
+            const statusFilter = document.getElementById('fat-status-filter').value || 'ALL';
+            const selectedItem = itemFilterSel.value || 'ALL';
+            const today = getTodayStr();
+
+            const filteredPurchases = appData.purchases.filter(p => {
+                if (selectedItem !== 'ALL' && p.itemId !== selectedItem) return false;
+                if (statusFilter === 'active' && p.finishedDate) return false;
+                if (statusFilter === 'finished' && !p.finishedDate) return false;
+
+                if (fatPeriod === 'today' && p.purchaseDate !== today) return false;
+                if (fatPeriod === '7d' && p.purchaseDate < getOffsetDateStr(-6)) return false;
+                if (fatPeriod === '30d' && p.purchaseDate < getOffsetDateStr(-29)) return false;
+                if (fatPeriod === 'custom') {
+                    const s = document.getElementById('fat-date-start')?.value;
+                    const e = document.getElementById('fat-date-end')?.value;
+                    if (s && p.purchaseDate < s) return false;
+                    if (e && p.purchaseDate > e) return false;
+                }
+                return true;
+            }).sort((a, b) => (b.purchaseDate || '').localeCompare(a.purchaseDate || ''));
+
+            // KPIs
+            let totalInvested = 0;
+            let activeCount = 0, activeVal = 0;
+            let finishedCount = 0, finishedVal = 0;
+            let totalDurationDays = 0;
+            let totalDailyCostSum = 0;
+
+            filteredPurchases.forEach(p => {
+                const cost = Number(p.cost) || 0;
+                totalInvested += cost;
+                if (p.finishedDate) {
+                    finishedCount++;
+                    finishedVal += cost;
+                    const d1 = new Date(p.purchaseDate + 'T00:00:00');
+                    const d2 = new Date(p.finishedDate + 'T00:00:00');
+                    const diffDays = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+                    totalDurationDays += diffDays;
+                    totalDailyCostSum += cost / diffDays;
+                } else {
+                    activeCount++;
+                    activeVal += cost;
+                }
+            });
+
+            document.getElementById('fat-kpi-total').textContent = formatCurrencyBRL(totalInvested);
+            document.getElementById('fat-kpi-count').textContent = `${filteredPurchases.length} compra(s) lançada(s)`;
+            document.getElementById('fat-kpi-active').textContent = activeCount;
+            document.getElementById('fat-kpi-active-val').textContent = `${formatCurrencyBRL(activeVal)} em uso`;
+            document.getElementById('fat-kpi-finished').textContent = finishedCount;
+            document.getElementById('fat-kpi-finished-val').textContent = `${formatCurrencyBRL(finishedVal)} finalizados`;
+
+            if (finishedCount > 0) {
+                const avgDays = (totalDurationDays / finishedCount).toFixed(1);
+                const avgDaily = totalDailyCostSum / finishedCount;
+                document.getElementById('fat-kpi-avg-days').textContent = `${avgDays} dias`;
+                document.getElementById('fat-kpi-daily-cost').textContent = `Custo médio/dia: ${formatCurrencyBRL(avgDaily)}`;
+            } else {
+                document.getElementById('fat-kpi-avg-days').textContent = '—';
+                document.getElementById('fat-kpi-daily-cost').textContent = 'Dê baixa em lotes finalizados';
+            }
+
+            // Tabela Histórico de Compras
+            const tbody = document.getElementById('faturamento-tbody');
+            if (filteredPurchases.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                            Nenhuma compra registrada neste filtro. Clique em <strong>"+ Registrar Nova Compra"</strong> para lançar.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = filteredPurchases.map(p => {
+                    let durationHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">Em uso (Ativo)</span>`;
+                    let endColHtml = `<span class="text-slate-400 italic">Em andamento</span>`;
+
+                    if (p.finishedDate) {
+                        const d1 = new Date(p.purchaseDate + 'T00:00:00');
+                        const d2 = new Date(p.finishedDate + 'T00:00:00');
+                        const days = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+                        const perDay = (Number(p.cost) || 0) / days;
+                        endColHtml = `<span class="font-bold text-rose-600 dark:text-rose-400">${formatDateBR(p.finishedDate)}</span>`;
+                        durationHtml = `
+                            <div class="font-extrabold text-slate-900 dark:text-white">${days} ${days === 1 ? 'dia' : 'dias'}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">${formatCurrencyBRL(perDay)} / dia</div>
+                        `;
+                    }
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                            <td class="py-3.5 px-4">
+                                <div class="font-extrabold text-slate-900 dark:text-white">${p.itemName}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">${p.tabName || 'Avulso'}${p.supplier ? ` • ${p.supplier}` : ''}</div>
+                            </td>
+                            <td class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">${p.qty} ${p.unit}</td>
+                            <td class="py-3.5 px-4 font-extrabold text-indigo-600 dark:text-indigo-400">${formatCurrencyBRL(p.cost)}</td>
+                            <td class="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">${formatDateBR(p.purchaseDate)}</td>
+                            <td class="py-3.5 px-4">${endColHtml}</td>
+                            <td class="py-3.5 px-4">${durationHtml}</td>
+                            <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                                ${!p.finishedDate ? `
+                                    <button onclick="openFinishPurchaseModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/70 dark:hover:bg-rose-900 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition">
+                                        Dar Baixa (Acabou)
+                                    </button>
+                                ` : ''}
+                                <button onclick="deletePurchaseRecord('${p.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Excluir registro">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Gráfico Financeiro
+            const byDate = {};
+            [...filteredPurchases].reverse().forEach(p => {
+                byDate[p.purchaseDate] = (byDate[p.purchaseDate] || 0) + (Number(p.cost) || 0);
+            });
+            const chartDates = Object.keys(byDate).sort();
+            const chartValues = chartDates.map(d => byDate[d]);
+
+            const fatCanvas = document.getElementById('faturamento-line-chart');
+            if (fatCanvas && typeof Chart !== 'undefined') {
+                const isDark = document.documentElement.classList.contains('dark');
+                if (faturamentoChartInstance) faturamentoChartInstance.destroy();
+                faturamentoChartInstance = new Chart(fatCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: chartDates.map(d => formatDateBR(d)),
+                        datasets: [{
+                            label: 'Investido (R$)',
+                            data: chartValues,
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.14)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.25,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#4f46e5',
+                            pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: {
+                                grid: { color: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)' },
+                                ticks: { color: isDark ? '#94a3b8' : '#475569' }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)' },
+                                ticks: { color: isDark ? '#94a3b8' : '#475569' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        window.openPurchaseModal = function() {
+            if (!isAuthorizedAdmin) return;
+            const sel = document.getElementById('purchase-item-select');
+            let html = `<option value="CUSTOM">+ Outro Insumo / Compra Avulsa</option>`;
+            appData.tabs.forEach(tab => {
+                html += `<optgroup label="${tab.name}">`;
+                tab.items.forEach(item => {
+                    html += `<option value="${tab.id}::${item.id}">${item.name} (${tab.name})</option>`;
+                });
+                html += `</optgroup>`;
+            });
+            sel.innerHTML = html;
+            if (sel.options.length > 1) sel.selectedIndex = 1;
+
+            document.getElementById('purchase-qty').value = 1;
+            document.getElementById('purchase-cost').value = '';
+            document.getElementById('purchase-date').value = getTodayStr();
+            document.getElementById('purchase-supplier').value = '';
+            document.getElementById('purchase-custom-name').value = '';
+            onPurchaseItemChange();
+
+            document.getElementById('purchase-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closePurchaseModal = function() {
+            document.getElementById('purchase-modal').classList.add('hidden');
+        };
+
+        window.onPurchaseItemChange = function() {
+            const val = document.getElementById('purchase-item-select').value;
+            const isCustom = val === 'CUSTOM';
+            document.getElementById('purchase-custom-name-wrapper').classList.toggle('hidden', !isCustom);
+            document.getElementById('purchase-auto-add-stock-wrapper').classList.toggle('hidden', isCustom);
+
+            if (!isCustom) {
+                const [tabId] = val.split('::');
+                const tab = appData.tabs.find(t => t.id === tabId);
+                if (tab) {
+                    document.getElementById('purchase-unit').value = tab.mode === 'direct_unit' ? 'rolo(s)' : 'cm';
+                }
+            }
+        };
+
+        window.savePurchaseRecord = function() {
+            if (!isAuthorizedAdmin) return;
+            const selVal = document.getElementById('purchase-item-select').value;
+            const qty = parseFloat(document.getElementById('purchase-qty').value) || 0;
+            const unit = document.getElementById('purchase-unit').value;
+            const cost = parseFloat(document.getElementById('purchase-cost').value) || 0;
+            const purchaseDate = document.getElementById('purchase-date').value || getTodayStr();
+            const supplier = document.getElementById('purchase-supplier').value.trim();
+            const autoAdd = document.getElementById('purchase-auto-add-stock').checked;
+
+            if (qty <= 0 || cost < 0) {
+                showToast('Preencha quantidade e valor válidos.', 'error');
+                return;
+            }
+
+            let itemId = 'custom-' + Date.now();
+            let itemName = document.getElementById('purchase-custom-name').value.trim();
+            let tabName = 'Avulso';
+
+            if (selVal !== 'CUSTOM') {
+                const [tabId, iId] = selVal.split('::');
+                const tab = appData.tabs.find(t => t.id === tabId);
+                const item = tab ? tab.items.find(i => i.id === iId) : null;
+                if (tab && item) {
+                    itemId = item.id;
+                    itemName = item.name;
+                    tabName = tab.name;
+                    if (autoAdd) {
+                        item.inputValue = (parseFloat(item.inputValue) || 0) + qty;
+                    }
+                }
+            } else if (!itemName) {
+                showToast('Informe a descrição do item comprado.', 'error');
+                return;
+            }
+
+            if (!Array.isArray(appData.purchases)) appData.purchases = [];
+            appData.purchases.push({
+                id: 'pur-' + Date.now(),
+                itemId,
+                itemName,
+                tabName,
+                qty,
+                unit,
+                cost,
+                purchaseDate,
+                finishedDate: null,
+                supplier,
+                createdAt: new Date().toISOString()
+            });
+
+            saveData();
+            closePurchaseModal();
+            renderAll();
+            showToast('Compra registrada com sucesso!');
+        };
+
+        window.openFinishPurchaseModal = function(purchaseId) {
+            if (!isAuthorizedAdmin) return;
+            const p = (appData.purchases || []).find(x => x.id === purchaseId);
+            if (!p) return;
+            document.getElementById('finish-purchase-id').value = p.id;
+            document.getElementById('finish-purchase-title').textContent = `${p.itemName} (${p.qty} ${p.unit})`;
+            document.getElementById('finish-purchase-meta').textContent = `Comprado em ${formatDateBR(p.purchaseDate)} • Valor: ${formatCurrencyBRL(p.cost)}`;
+            document.getElementById('finish-purchase-date').value = getTodayStr();
+            document.getElementById('finish-purchase-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeFinishPurchaseModal = function() {
+            document.getElementById('finish-purchase-modal').classList.add('hidden');
+        };
+
+        window.confirmFinishPurchase = function() {
+            if (!isAuthorizedAdmin) return;
+            const id = document.getElementById('finish-purchase-id').value;
+            const endDate = document.getElementById('finish-purchase-date').value || getTodayStr();
+            const p = (appData.purchases || []).find(x => x.id === id);
+            if (!p) return;
+            p.finishedDate = endDate;
+            saveData();
+            closeFinishPurchaseModal();
+            renderAll();
+            showToast('Baixa registrada! Ciclo de duração calculado.');
+        };
+
+        window.deletePurchaseRecord = function(purchaseId) {
+            if (!isAuthorizedAdmin) return;
+            openConfirmModal('Excluir Compra', 'Deseja excluir este registro financeiro do histórico?', () => {
+                appData.purchases = (appData.purchases || []).filter(p => p.id !== purchaseId);
+                saveData();
+                renderAll();
+                showToast('Registro de compra removido.');
+            });
+        };
+
+        // =========================================================================
+        // CONFIGURAÇÕES: GERENCIAR ABAS, ITENS, GRAMATURAS, BACKUP & REPOSIÇÃO
+        // =========================================================================
+        window.openSettingsModal = function(section = 'tabs') {
+            if (!isAuthorizedAdmin) return;
+            switchSettingsSection(section);
+            renderSettingsTabsList();
+            populateSettingsTabSelector();
+            renderSettingsItemsList();
+            document.getElementById('settings-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeSettingsModal = function() {
+            document.getElementById('settings-modal').classList.add('hidden');
+            renderAll();
+        };
+
+        window.switchSettingsSection = function(sec) {
+            ['tabs', 'items', 'backup'].forEach(s => {
+                document.getElementById(`settings-sec-${s}`).classList.toggle('hidden', s !== sec);
+                const btn = document.getElementById(`set-nav-${s}`);
+                if (btn) {
+                    btn.className = s === sec
+                        ? 'set-nav-btn py-3.5 text-sm font-bold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap'
+                        : 'set-nav-btn py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap';
+                }
+            });
+        };
+
+        window.createNewTab = function() {
+            if (!isAuthorizedAdmin) return;
+            const nameInput = document.getElementById('new-tab-name');
+            const modeSelect = document.getElementById('new-tab-mode');
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('Digite um nome para a nova aba.', 'error');
+                return;
+            }
+            const mode = modeSelect.value;
+            const newTab = {
+                id: 'tab-' + Date.now(),
+                name,
+                mode,
+                unitLabel: mode === 'cm_to_sheets' ? 'folhas' : 'un',
+                thresholds: mode === 'cm_to_sheets' ? { redMax: 99, orangeMax: 299 } : { redMax: 0, orangeMax: 1 },
+                items: []
+            };
+            appData.tabs.push(newTab);
+            nameInput.value = '';
+            saveData();
+            renderSettingsTabsList();
+            populateSettingsTabSelector();
+            renderAll();
+            showToast(`Aba "${name}" criada!`);
+        };
+
+        function renderSettingsTabsList() {
+            const container = document.getElementById('settings-tabs-list');
+            if (!container) return;
+            container.innerHTML = appData.tabs.map((tab, idx) => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-slate-400">Nome da Aba</label>
+                            <input type="text" value="${tab.name}" onchange="renameTab('${tab.id}', this.value)"
+                                class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-900 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-rose-500">Vermelho até (≤)</label>
+                            <input type="number" value="${tab.thresholds.redMax}" onchange="updateTabThreshold('${tab.id}', 'redMax', this.value)"
+                                class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-900 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-amber-500">Laranja até (≤)</label>
+                            <input type="number" value="${tab.thresholds.orangeMax}" onchange="updateTabThreshold('${tab.id}', 'orangeMax', this.value)"
+                                class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-900 dark:text-white">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 self-end sm:self-center">
+                        <button onclick="moveTabOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30" title="Mover para cima">
+                            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="moveTabOrder(${idx}, 1)" ${idx === appData.tabs.length - 1 ? 'disabled' : ''} class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30" title="Mover para baixo">
+                            <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteTab('${tab.id}')" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800" title="Excluir Aba">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.renameTab = function(tabId, newName) {
+            if (!isAuthorizedAdmin) return;
+            const tab = appData.tabs.find(t => t.id === tabId);
+            if (tab && newName.trim()) {
+                tab.name = newName.trim();
+                saveData();
+                renderAll();
+            }
+        };
+
+        window.updateTabThreshold = function(tabId, key, val) {
+            if (!isAuthorizedAdmin) return;
+            const tab = appData.tabs.find(t => t.id === tabId);
+            if (tab) {
+                tab.thresholds[key] = Number(val) || 0;
+                saveData();
+                renderAll();
+            }
+        };
+
+        window.moveTabOrder = function(index, dir) {
+            if (!isAuthorizedAdmin) return;
+            const target = index + dir;
+            if (target < 0 || target >= appData.tabs.length) return;
+            const temp = appData.tabs[index];
+            appData.tabs[index] = appData.tabs[target];
+            appData.tabs[target] = temp;
+            saveData();
+            renderSettingsTabsList();
+            renderAll();
+        };
+
+        window.deleteTab = function(tabId) {
+            if (!isAuthorizedAdmin) return;
+            if (appData.tabs.length <= 1) {
+                showToast('Você precisa manter pelo menos uma aba.', 'error');
+                return;
+            }
+            openConfirmModal('Excluir Aba', 'Tem certeza que deseja excluir esta aba e todos os seus itens?', () => {
+                appData.tabs = appData.tabs.filter(t => t.id !== tabId);
+                if (appData.activeTabId === tabId) appData.activeTabId = 'tab-all';
+                saveData();
+                renderSettingsTabsList();
+                populateSettingsTabSelector();
+                renderAll();
+                showToast('Aba excluída.');
+            });
+        };
+
+        function populateSettingsTabSelector() {
+            const sel = document.getElementById('settings-tab-selector');
+            if (!sel) return;
+            sel.innerHTML = appData.tabs.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+        }
+
+        window.renderSettingsItemsList = function() {
+            const sel = document.getElementById('settings-tab-selector');
+            const list = document.getElementById('settings-items-list');
+            if (!sel || !list) return;
+            const tab = appData.tabs.find(t => t.id === sel.value);
+            if (!tab) return;
+
+            list.innerHTML = tab.items.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">${item.name}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">
+                            ${tab.mode === 'cm_to_sheets' ? `Gramatura: ${item.gsm || '—'}g • ${item.sheetsPerCm} fls/cm` : `Unidade: ${tab.unitLabel}`}
+                            ${item.tag ? ` • Formato: ${item.tag}` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteItem('${tab.id}', '${item.id}')" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        };
+
+        window.deleteItem = function(tabId, itemId) {
+            if (!isAuthorizedAdmin) return;
+            openConfirmModal('Excluir Item', 'Deseja remover este item do estoque?', () => {
+                const tab = appData.tabs.find(t => t.id === tabId);
+                if (tab) {
+                    tab.items = tab.items.filter(i => i.id !== itemId);
+                    saveData();
+                    renderSettingsItemsList();
+                    renderAll();
+                    showToast('Item excluído.');
+                }
+            });
+        };
+
+        // =========================================================================
+        // MODAL ADICIONAR / EDITAR ITEM
+        // =========================================================================
+        window.openQuickAddItemModal = function(forcedTabId = null) {
+            if (!isAuthorizedAdmin) return;
+            document.getElementById('item-modal-title').textContent = 'Adicionar Novo Item';
+            document.getElementById('edit-item-id').value = '';
+            document.getElementById('item-name-input').value = '';
+            document.getElementById('item-gsm-input').value = '';
+            document.getElementById('item-spc-input').value = '';
+            document.getElementById('item-tag-input').value = '';
+
+            const targetId = forcedTabId || (appData.activeTabId !== 'tab-all' && appData.activeTabId !== 'tab-faturamento' ? appData.activeTabId : null);
+            const targetWrapper = document.getElementById('item-target-tab-wrapper');
+            const targetSelect = document.getElementById('item-target-tab-select');
+
+            if (targetId) {
+                targetWrapper.classList.add('hidden');
+                document.getElementById('edit-item-tab-id').value = targetId;
+                const tab = appData.tabs.find(t => t.id === targetId);
+                document.getElementById('item-paper-fields').classList.toggle('hidden', tab && tab.mode !== 'cm_to_sheets');
+            } else {
+                targetWrapper.classList.remove('hidden');
+                targetSelect.innerHTML = appData.tabs.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+                document.getElementById('edit-item-tab-id').value = targetSelect.value;
+                onTargetTabSelectChange();
+            }
+
+            document.getElementById('item-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.onTargetTabSelectChange = function() {
+            const tabId = document.getElementById('item-target-tab-select').value;
+            document.getElementById('edit-item-tab-id').value = tabId;
+            const tab = appData.tabs.find(t => t.id === tabId);
+            document.getElementById('item-paper-fields').classList.toggle('hidden', tab && tab.mode !== 'cm_to_sheets');
+        };
+
+        window.openEditItemModal = function(tabId, itemId) {
+            if (!isAuthorizedAdmin) return;
+            const tab = appData.tabs.find(t => t.id === tabId);
+            const item = tab ? tab.items.find(i => i.id === itemId) : null;
+            if (!tab || !item) return;
+
+            document.getElementById('item-modal-title').textContent = 'Editar Item';
+            document.getElementById('edit-item-id').value = item.id;
+            document.getElementById('edit-item-tab-id').value = tab.id;
+            document.getElementById('item-target-tab-wrapper').classList.add('hidden');
+            document.getElementById('item-name-input').value = item.name;
+            document.getElementById('item-gsm-input').value = item.gsm || '';
+            document.getElementById('item-spc-input').value = item.sheetsPerCm || '';
+            document.getElementById('item-tag-input').value = item.tag || '';
+            document.getElementById('item-paper-fields').classList.toggle('hidden', tab.mode !== 'cm_to_sheets');
+
+            document.getElementById('item-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeItemModal = function() {
+            document.getElementById('item-modal').classList.add('hidden');
+        };
+
+        window.selectQuickTag = function(tag) {
+            document.getElementById('item-tag-input').value = tag;
+        };
+
+        window.autoEstimateSheetsPerCm = function() {
+            const gsm = parseFloat(document.getElementById('item-gsm-input').value);
+            if (!gsm || gsm <= 0) return;
+            const est = Math.round(9500 / gsm);
+            document.getElementById('item-spc-input').value = est;
+        };
+
+        window.saveItemForm = function() {
+            if (!isAuthorizedAdmin) return;
+            const editId = document.getElementById('edit-item-id').value;
+            const tabId = document.getElementById('edit-item-tab-id').value;
+            const name = document.getElementById('item-name-input').value.trim();
+            const gsm = parseFloat(document.getElementById('item-gsm-input').value) || null;
+            const spc = parseFloat(document.getElementById('item-spc-input').value) || 55;
+            const tag = document.getElementById('item-tag-input').value.trim();
+
+            if (!name) {
+                showToast('Informe o nome do material.', 'error');
+                return;
+            }
+            const tab = appData.tabs.find(t => t.id === tabId);
+            if (!tab) return;
+
+            if (editId) {
+                const item = tab.items.find(i => i.id === editId);
+                if (item) {
+                    item.name = name;
+                    item.gsm = gsm;
+                    item.sheetsPerCm = spc;
+                    item.tag = tag;
+                }
+            } else {
+                tab.items.push({
+                    id: 'item-' + Date.now(),
+                    name,
+                    gsm,
+                    sheetsPerCm: spc,
+                    inputValue: 0,
+                    rollLevel: 10,
+                    tag
+                });
+            }
+
+            saveData();
+            closeItemModal();
+            if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+                renderSettingsItemsList();
+            }
+            renderAll();
+            showToast(editId ? 'Item atualizado!' : 'Item adicionado com sucesso!');
+        };
+
+        // =========================================================================
+        // LISTA DE REPOSIÇÃO, BACKUP JSON, TEMA E MODAIS AUXILIARES
+        // =========================================================================
+        window.openRestockModal = function() {
+            const lines = [`*LISTA DE REPOSIÇÃO - GRÁFICA IMPACT HAUS (${formatDateBR(getTodayStr())})*`, ''];
+            let totalAlerts = 0;
+
+            appData.tabs.forEach(tab => {
+                if (isRollsOperator && tab.id !== 'tab-rolos') return;
+                const tabLines = [];
+                tab.items.forEach(item => {
+                    const qty = getCalculatedQuantity(tab, item);
+                    const st = getItemStatus(tab, qty, item);
+                    if (st === 'red' || st === 'orange') {
+                        totalAlerts++;
+                        const icon = st === 'red' ? '🔴' : '🟠';
+                        const extra = tab.mode === 'direct_unit' ? ` (Nível ${item.rollLevel || 10}/10)` : '';
+                        tabLines.push(`${icon} ${item.name}: ${qty} ${tab.unitLabel}${extra}`);
+                    }
+                });
+                if (tabLines.length > 0) {
+                    lines.push(`*${tab.name.toUpperCase()}*`);
+                    lines.push(...tabLines, '');
+                }
+            });
+
+            if (totalAlerts === 0) {
+                lines.push('✅ Todos os itens estão com estoque ideal no momento!');
+            }
+
+            document.getElementById('restock-text').value = lines.join('\n');
+            document.getElementById('restock-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeRestockModal = function() {
+            document.getElementById('restock-modal').classList.add('hidden');
+        };
+
+        window.copyRestockList = function() {
+            const ta = document.getElementById('restock-text');
+            ta.select();
+            document.execCommand('copy');
+            showToast('Lista copiada para a área de transferência!');
+        };
+
+        window.exportData = function() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `estoque-impact-haus-${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        window.importData = function(event) {
+            if (!isAuthorizedAdmin) return;
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.tabs)) {
+                        appData = parsed;
+                        ensureDefaultTabsExist(appData);
+                        ensureTodaySnapshot(appData);
+                        saveData();
+                        renderAll();
+                        showToast('Backup restaurado com sucesso!');
+                    }
+                } catch (err) {
+                    showToast('Arquivo JSON inválido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.confirmFactoryReset = function() {
+            if (!isAuthorizedAdmin) return;
+            openConfirmModal('Restaurar Padrões', 'Isso apagará as quantidades personalizadas e restaurará as abas originais. Continuar?', () => {
+                appData = getDefaultData();
+                ensureTodaySnapshot(appData);
+                saveData();
+                closeSettingsModal();
+                renderAll();
+                showToast('Sistema restaurado para o padrão inicial.');
+            });
+        };
+
+        let pendingConfirmCallback = null;
+        function openConfirmModal(title, msg, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = msg;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirm-action-btn').onclick = () => {
+                const cb = pendingConfirmCallback;
+                closeConfirmModal();
+                if (cb) cb();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        };
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-sky-600';
+            toast.className = `${bg} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem('impacthaus_theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = saved ? saved === 'dark' : prefersDark;
+            document.documentElement.classList.toggle('dark', isDark);
+            updateThemeIcons(isDark);
+        }
+
+        function updateThemeIcons(isDark) {
+            const moon = document.getElementById('theme-icon-moon');
+            const sun = document.getElementById('theme-icon-sun');
+            if (moon) moon.classList.toggle('hidden', isDark);
+            if (sun) sun.classList.toggle('hidden', !isDark);
+        }
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('impacthaus_theme', isDark ? 'dark' : 'light');
+            updateThemeIcons(isDark);
+            if (!isRollsOperator) renderAnalytics();
+            if (appData.activeTabId === 'tab-faturamento' && isAuthorizedAdmin) renderFaturamento();
+        };
+
+        // =========================================================================
+        // INICIALIZAÇÃO & OBSERVADOR DE AUTENTICAÇÃO FIREBASE
+        // =========================================================================
+        onAuthStateChanged(auth, (user) => {
+            currentUser = (user && user.email) ? user : null;
+            updateAuthUI();
+            if (currentUser) {
+                startFirestoreSync();
+            }
+            renderAll();
+        });
+
+        window.onload = function() {
+            initTheme();
+            lucide.createIcons();
+            updateAuthUI();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
