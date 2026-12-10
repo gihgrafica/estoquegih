@@ -1041,8 +1041,10 @@
         // CONFIGURAÇÃO DO FIREBASE & E-MAILS ADMINISTRADORES AUTORIZADOS
         // =========================================================================
         const ALLOWED_ADMIN_EMAILS = [
+            'gabriel@imapcthaus.com',
             'gabriel@impacthaus.com',
             'gabriele@impacthaus.com',
+            'makyon@impacthaus.com',
             'maykon@impacthaus.com'
         ];
         const ROLLS_OPERATOR_EMAIL = 'luis@impacthaus.com';
@@ -1067,15 +1069,23 @@
         const STOCK_DOC_REF = doc(db, 'artifacts', appId, 'public', 'data', 'estoque_geral', 'estado_principal');
 
         let currentUser = null;
+        let lastTypedLoginEmail = '';
         let isAuthorizedAdmin = false;
         let isRollsOperator = false;
         let unsubscribeStockSnapshot = null;
 
         function getResolvedUserEmail(user) {
-            if (!user) return '';
-            if (user.email) return String(user.email).trim().toLowerCase();
-            if (Array.isArray(user.providerData) && user.providerData.length > 0 && user.providerData[0].email) {
-                return String(user.providerData[0].email).trim().toLowerCase();
+            if (user && user.email) return String(user.email).trim().toLowerCase();
+            if (user && Array.isArray(user.providerData)) {
+                for (const p of user.providerData) {
+                    if (p && p.email) return String(p.email).trim().toLowerCase();
+                }
+            }
+            if (auth.currentUser && auth.currentUser.email) {
+                return String(auth.currentUser.email).trim().toLowerCase();
+            }
+            if (lastTypedLoginEmail) {
+                return String(lastTypedLoginEmail).trim().toLowerCase();
             }
             return '';
         }
@@ -1083,13 +1093,13 @@
         function checkIsAdmin(user) {
             const email = getResolvedUserEmail(user);
             if (!email) return false;
-            return ALLOWED_ADMIN_EMAILS.includes(email);
+            return ALLOWED_ADMIN_EMAILS.some(allowed => allowed.toLowerCase() === email);
         }
 
         function checkIsRollsOperator(user) {
             const email = getResolvedUserEmail(user);
             if (!email) return false;
-            return email === ROLLS_OPERATOR_EMAIL;
+            return email === ROLLS_OPERATOR_EMAIL.toLowerCase();
         }
 
         function canEditTabValues(tab) {
@@ -1166,13 +1176,15 @@
             submitBtn.innerHTML = `<span>Autenticando...</span>`;
 
             try {
+                lastTypedLoginEmail = email;
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
                 currentUser = userCredential.user || { email };
                 updateAuthUI();
                 startFirestoreSync();
                 renderAll();
-                showToast('Login realizado com sucesso!');
+                showToast(`Conectado como ${email}`);
             } catch (err) {
+                lastTypedLoginEmail = '';
                 let msg = 'Não foi possível entrar. Verifique seu e-mail e senha.';
                 if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
                     msg = 'E-mail ou senha incorretos ou não cadastrados no Firebase.';
@@ -1189,6 +1201,7 @@
         };
 
         window.handleLogout = async function() {
+            lastTypedLoginEmail = '';
             isAuthorizedAdmin = false;
             isRollsOperator = false;
             if (unsubscribeStockSnapshot) {
