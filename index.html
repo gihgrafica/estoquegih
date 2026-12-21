@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Controle de Estoque — Sistema Inteligente de estoque Gráfica Impact Haus</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,6 +38,7 @@
         body {
             font-family: 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
         }
         /* Remove setas padrão de input number para visual limpo */
         input[type=number]::-webkit-inner-spin-button, 
@@ -65,7 +66,7 @@
     <!-- ===================================================================== -->
     <!-- TELA DE LOGIN / ACESSO FIREBASE (GRÁFICA IMPACT HAUS)                 -->
     <!-- ===================================================================== -->
-    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4 overflow-hidden touch-none">
         <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 overflow-hidden">
             <div class="p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950 text-white text-center space-y-2">
                 <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-400 flex items-center justify-center mx-auto mb-3 shadow-lg">
@@ -83,7 +84,7 @@
                     <div class="relative">
                         <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="email" id="login-email" required placeholder="E-mail"
-                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            class="w-full pl-10 pr-4 py-3 sm:py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
                 </div>
 
@@ -92,11 +93,11 @@
                     <div class="relative">
                         <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="password" id="login-password" required placeholder="Senha"
-                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            class="w-full pl-10 pr-4 py-3 sm:py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
                 </div>
 
-                <button type="submit" id="login-submit-btn" class="w-full py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+                <button type="submit" id="login-submit-btn" class="w-full py-3.5 sm:py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl shadow-md transition active:scale-95 flex items-center justify-center gap-2">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
                     <span>Entrar com E-mail e Senha</span>
                 </button>
@@ -105,29 +106,29 @@
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Header Superior -->
+    <!-- Header Superior Responsivo -->
     <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
                 <!-- Logo & Título -->
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 dark:from-sky-500 dark:to-sky-700 text-white flex items-center justify-center shadow-md shrink-0">
-                        <i data-lucide="layers" class="w-5 h-5 text-sky-400 dark:text-white"></i>
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 dark:from-sky-500 dark:to-sky-700 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i data-lucide="layers" class="w-4 h-4 sm:w-5 sm:h-5 text-sky-400 dark:text-white"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none truncate">
+                        <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none truncate">
                             Controle de <span class="text-sky-600 dark:text-sky-400">Estoque</span>
                         </h1>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:block mt-0.5 truncate">
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:block mt-0.5 truncate">
                             Sistema Inteligente de estoque Gráfica Impact Haus
                         </p>
                     </div>
                 </div>
 
                 <!-- Ações Principais -->
-                <div class="flex items-center gap-1.5 sm:gap-2">
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
                     <!-- Indicador de Perfil / Permissão -->
                     <div id="user-role-badge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="Usuário conectado">
                         <span id="user-role-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
@@ -135,36 +136,36 @@
                     </div>
 
                     <!-- Botão Alternar Tema Claro / Escuro -->
-                    <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition active:scale-95" title="Alternar Tema Branco / Preto">
+                    <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition active:scale-95" title="Alternar Tema Branco / Preto">
                         <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
                         <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
                     </button>
 
                     <!-- Botão Exclusivo Admin: Faturamento & Compras -->
-                    <button id="btn-faturamento-nav" onclick="selectTab('tab-faturamento')" class="admin-only-control inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition active:scale-95" title="Controle Financeiro, Compras e Giro de Estoque (Exclusivo Admin)">
+                    <button id="btn-faturamento-nav" onclick="selectTab('tab-faturamento')" class="admin-only-control inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition active:scale-95" title="Controle Financeiro, Compras e Giro de Estoque (Exclusivo Admin)">
                         <i data-lucide="wallet" class="w-4 h-4"></i>
                         <span class="hidden md:inline">Faturamento</span>
                     </button>
 
                     <!-- Botão Salvar Fechamento do Dia (Admin) -->
-                    <button id="btn-daily-close" onclick="saveDailySnapshot(true)" class="admin-only-control inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition active:scale-95" title="Registrar medição atual no histórico diário">
+                    <button id="btn-daily-close" onclick="saveDailySnapshot(true)" class="admin-only-control hidden sm:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition active:scale-95" title="Registrar medição atual no histórico diário">
                         <i data-lucide="calendar-check" class="w-4 h-4"></i>
                         <span class="hidden lg:inline">Fechamento do Dia</span>
                     </button>
 
-                    <button onclick="openRestockModal()" class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition active:scale-95">
+                    <button onclick="openRestockModal()" class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition active:scale-95" title="Lista de Reposição">
                         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                         <span class="hidden md:inline">Reposição</span>
-                        <span id="restock-badge" class="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                        <span id="restock-badge" class="bg-emerald-600 text-white text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full">0</span>
                     </button>
 
-                    <button id="btn-settings-open" onclick="openSettingsModal()" class="admin-only-control inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white shadow-sm transition active:scale-95" title="Configurar Abas, Itens e Regras">
+                    <button id="btn-settings-open" onclick="openSettingsModal()" class="admin-only-control inline-flex items-center gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white shadow-sm transition active:scale-95" title="Configurar Abas, Itens e Regras">
                         <i data-lucide="settings" class="w-4 h-4 text-sky-400 dark:text-white"></i>
                         <span class="hidden sm:inline">Configurações</span>
                     </button>
 
                     <!-- Botão Sair / Trocar Usuário -->
-                    <button onclick="handleLogout()" id="btn-auth-action" class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition active:scale-95" title="Sair / Trocar Conta">
+                    <button onclick="handleLogout()" id="btn-auth-action" class="p-2 sm:p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition active:scale-95" title="Sair / Trocar Conta">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -177,7 +178,7 @@
                 </nav>
                 <button id="btn-new-tab" onclick="openSettingsModal('tabs')" class="admin-only-control shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 mb-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400"></i>
-                    <span>Nova Aba</span>
+                    <span class="whitespace-nowrap">Nova Aba</span>
                 </button>
             </div>
         </div>
@@ -186,95 +187,95 @@
     <!-- Banner Informativo de Modo Apenas Leitura -->
     <div id="readonly-banner" class="hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800/80 px-4 py-2 text-center text-xs font-semibold text-amber-800 dark:text-amber-300">
         <span class="inline-flex items-center gap-1.5">
-            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-            Modo de Visualização (Apenas Leitura) — Para criar, editar ou excluir itens, entre com uma conta autorizada.
+            <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Modo de Visualização (Apenas Leitura) — Para criar, editar ou excluir itens, entre com uma conta autorizada.</span>
         </span>
     </div>
 
     <!-- Conteúdo Principal -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
         <!-- ===================================================================== -->
         <!-- VISÃO PADRÃO: CONTROLE DE ESTOQUE (OCULTA QUANDO ABA FATURAMENTO ATIVA) -->
         <!-- ===================================================================== -->
-        <div id="stock-main-wrapper" class="space-y-6">
+        <div id="stock-main-wrapper" class="space-y-5 sm:space-y-6">
 
         <!-- Painel de KPIs / Filtros Rápidos de Status -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <button onclick="setStatusFilter('all')" id="kpi-all" class="kpi-btn text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border-2 border-slate-900 dark:border-slate-700 shadow-sm transition hover:shadow-md">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Exibido</span>
-                    <span class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"><i data-lucide="package" class="w-4 h-4"></i></span>
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <button onclick="setStatusFilter('all')" id="kpi-all" class="kpi-btn text-left bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 dark:border-slate-700 shadow-sm transition hover:shadow-md active:scale-[0.99]">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">Total Exibido</span>
+                    <span class="p-1.5 sm:p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0"><i data-lucide="package" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
                 </div>
-                <div class="mt-2 flex items-baseline gap-2">
+                <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1.5 sm:gap-2">
                     <span id="count-all" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">itens</span>
+                    <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">itens</span>
                 </div>
             </button>
 
-            <button onclick="setStatusFilter('red')" id="kpi-red" class="kpi-btn text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 shadow-sm transition hover:shadow-md">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Crítico (Repor)</span>
-                    <span class="p-2 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+            <button onclick="setStatusFilter('red')" id="kpi-red" class="kpi-btn text-left bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 shadow-sm transition hover:shadow-md active:scale-[0.99]">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 truncate">Crítico</span>
+                    <span class="p-1.5 sm:p-2 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 shrink-0"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
                 </div>
-                <div class="mt-2 flex items-baseline gap-2">
+                <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1.5 sm:gap-2">
                     <span id="count-red" class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400">0</span>
-                    <span id="label-red-rule" class="text-xs text-rose-500 dark:text-rose-400/80 font-medium">&lt; 100 fls</span>
+                    <span id="label-red-rule" class="text-[11px] sm:text-xs text-rose-500 dark:text-rose-400/80 font-medium truncate">&lt; 100 fls</span>
                 </div>
             </button>
 
-            <button onclick="setStatusFilter('orange')" id="kpi-orange" class="kpi-btn text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-200 dark:border-amber-900/70 shadow-sm transition hover:shadow-md">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Atenção / Médio</span>
-                    <span class="p-2 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400"><i data-lucide="alert-circle" class="w-4 h-4"></i></span>
+            <button onclick="setStatusFilter('orange')" id="kpi-orange" class="kpi-btn text-left bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-amber-200 dark:border-amber-900/70 shadow-sm transition hover:shadow-md active:scale-[0.99]">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate">Atenção</span>
+                    <span class="p-1.5 sm:p-2 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 shrink-0"><i data-lucide="alert-circle" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
                 </div>
-                <div class="mt-2 flex items-baseline gap-2">
+                <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1.5 sm:gap-2">
                     <span id="count-orange" class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
-                    <span id="label-orange-rule" class="text-xs text-amber-600 dark:text-amber-400/80 font-medium">100–299 fls</span>
+                    <span id="label-orange-rule" class="text-[11px] sm:text-xs text-amber-600 dark:text-amber-400/80 font-medium truncate">100–299 fls</span>
                 </div>
             </button>
 
-            <button onclick="setStatusFilter('green')" id="kpi-green" class="kpi-btn text-left bg-white dark:bg-slate-900 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 shadow-sm transition hover:shadow-md">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Estoque Ideal</span>
-                    <span class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+            <button onclick="setStatusFilter('green')" id="kpi-green" class="kpi-btn text-left bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 shadow-sm transition hover:shadow-md active:scale-[0.99]">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 truncate">Ideal</span>
+                    <span class="p-1.5 sm:p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 shrink-0"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
                 </div>
-                <div class="mt-2 flex items-baseline gap-2">
+                <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1.5 sm:gap-2">
                     <span id="count-green" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
-                    <span id="label-green-rule" class="text-xs text-emerald-600 dark:text-emerald-400/80 font-medium">300+ fls</span>
+                    <span id="label-green-rule" class="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400/80 font-medium truncate">300+ fls</span>
                 </div>
             </button>
         </section>
 
         <!-- Barra de Busca, Filtros Rápidos e Legenda da Aba Ativa -->
-        <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 transition-colors">
+        <section class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 transition-colors">
             <!-- Linha 1: Campo de Busca, Pílulas de Status e Contador / Limpar -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 flex-1">
                     <!-- Campo de Busca -->
-                    <div class="relative flex-1 max-w-md">
+                    <div class="relative flex-1 sm:max-w-md">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Buscar material, gramatura ou formato..." 
-                            class="w-full pl-10 pr-9 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-800 transition">
-                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Limpar busca">
+                            class="w-full pl-10 pr-9 py-2.5 sm:py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-800 transition">
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" title="Limpar busca">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
 
                     <!-- Pílulas Rápidas de Status -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                        <button onclick="setStatusFilter('all')" id="pill-status-all" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+                        <button onclick="setStatusFilter('all')" id="pill-status-all" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
                             Todos
                         </button>
-                        <button onclick="setStatusFilter('red')" id="pill-status-red" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                        <button onclick="setStatusFilter('red')" id="pill-status-red" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
                             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
                             Crítico
                         </button>
-                        <button onclick="setStatusFilter('orange')" id="pill-status-orange" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                        <button onclick="setStatusFilter('orange')" id="pill-status-orange" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
                             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                             Atenção
                         </button>
-                        <button onclick="setStatusFilter('green')" id="pill-status-green" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                        <button onclick="setStatusFilter('green')" id="pill-status-green" class="status-pill-btn inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                             OK
                         </button>
@@ -282,15 +283,15 @@
                 </div>
 
                 <!-- Contador Dinâmico, Limpar Filtros e Botão Adicionar Item -->
-                <div class="flex items-center justify-between lg:justify-end gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between lg:justify-end gap-2 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-2">
                         <span id="filtered-results-counter" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Exibindo 0 itens</span>
-                        <button id="reset-all-filters-btn" onclick="resetFilters()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
+                        <button id="reset-all-filters-btn" onclick="resetFilters()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
                             <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-                            <span>Limpar filtros</span>
+                            <span>Limpar</span>
                         </button>
                     </div>
-                    <button id="quick-add-item-btn" onclick="openQuickAddItemModal()" class="admin-only-control inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition active:scale-95 shrink-0">
+                    <button id="quick-add-item-btn" onclick="openQuickAddItemModal()" class="admin-only-control inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition active:scale-95 shrink-0">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                         <span>Adicionar Item</span>
                     </button>
@@ -299,7 +300,7 @@
 
             <!-- Linha 2: Filtros Contextuais de Formato (Ocultos automaticamente em Rolos) -->
             <div id="format-filters-wrapper" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Formato:</span>
                     <div id="subfilters-container" class="flex items-center gap-1.5">
                         <!-- Chips contextuais via JS -->
@@ -310,18 +311,18 @@
         </section>
 
         <!-- Grade de Cards do Estoque -->
-        <section id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <section id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4">
             <!-- Cards renderizados dinamicamente via JS -->
         </section>
 
         <!-- Estado Vazio -->
-        <div id="empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
+        <div id="empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 sm:p-12 text-center">
             <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
                 <i data-lucide="inbox" class="w-7 h-7"></i>
             </div>
             <h3 class="text-base font-bold text-slate-800 dark:text-white">Nenhum item encontrado</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">Tente limpar os filtros de busca ou adicione um novo material nesta aba.</p>
-            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-semibold hover:bg-slate-800 transition">
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-semibold hover:bg-slate-800 transition">
                 Limpar Filtros
             </button>
         </div>
@@ -329,15 +330,15 @@
         <!-- ===================================================================== -->
         <!-- SEÇÃO INFERIOR: ANÁLISE DIÁRIA & GRÁFICO DE PONTOS (SUBIR / DESCER)    -->
         <!-- ===================================================================== -->
-        <section id="analytics-section" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-6 transition-colors">
+        <section id="analytics-section" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-5 sm:space-y-6 transition-colors">
             <!-- Cabeçalho da Seção de Gráfico -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="p-2 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400">
+                        <span class="p-2 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400 shrink-0">
                             <i data-lucide="trending-up" class="w-5 h-5"></i>
                         </span>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+                        <h2 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white">
                             Evolução & Consumo Diário do Estoque
                         </h2>
                     </div>
@@ -347,12 +348,12 @@
                 </div>
 
                 <!-- Seletor de Material / Visão Consolidada + Botão Registro Manual/Retroativo -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <select id="chart-item-selector" onchange="renderAnalytics()" class="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none max-w-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <select id="chart-item-selector" onchange="renderAnalytics()" class="w-full sm:w-auto px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none sm:max-w-xs">
                         <!-- Preenchido dinamicamente via JS -->
                     </select>
 
-                    <button id="btn-history-modal" onclick="openHistoryModal()" class="admin-only-control inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+                    <button id="btn-history-modal" onclick="openHistoryModal()" class="admin-only-control inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
                         <i data-lucide="history" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
                         <span>Histórico / Lançar Data</span>
                     </button>
@@ -374,9 +375,9 @@
                 <!-- Inputs de Data Personalizada -->
                 <div id="custom-date-range" class="hidden flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800/80 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
                     <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">De:</label>
-                    <input type="date" id="custom-date-start" onchange="renderAnalytics()" class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
+                    <input type="date" id="custom-date-start" onchange="renderAnalytics()" class="px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
                     <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Até:</label>
-                    <input type="date" id="custom-date-end" onchange="renderAnalytics()" class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
+                    <input type="date" id="custom-date-end" onchange="renderAnalytics()" class="px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
                 </div>
             </div>
 
@@ -417,13 +418,13 @@
             </div>
 
             <!-- Canvas Responsivo do Gráfico de Pontos -->
-            <div class="relative w-full h-72 sm:h-80 bg-slate-50/60 dark:bg-slate-950/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
+            <div class="relative w-full h-64 sm:h-80 bg-slate-50/60 dark:bg-slate-950/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-4">
                 <canvas id="stock-line-chart"></canvas>
             </div>
 
             <!-- Tabela Resumida de Movimentações Diárias -->
             <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-left border-collapse min-w-[460px]">
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                             <th class="py-3 px-4">Data</th>
@@ -444,17 +445,17 @@
         <!-- ===================================================================== -->
         <!-- SEÇÃO EXCLUSIVA ADMIN: FATURAMENTO, COMPRAS & CICLO DE VIDA DO INSUMO -->
         <!-- ===================================================================== -->
-        <section id="faturamento-section" class="hidden space-y-6">
+        <section id="faturamento-section" class="hidden space-y-5 sm:space-y-6">
             <!-- Cabeçalho + Botão Registrar Compra -->
-            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                    <div class="flex items-center gap-2.5">
-                        <span class="p-2.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                    <div class="flex items-start sm:items-center gap-2.5">
+                        <span class="p-2.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 shrink-0">
                             <i data-lucide="wallet" class="w-5 h-5"></i>
                         </span>
                         <div>
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Faturamento & Compras de Insumos</h2>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white">Faturamento & Compras de Insumos</h2>
                                 <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-600 text-white">Exclusivo Admin</span>
                             </div>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -465,66 +466,66 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="openPurchaseModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95">
+                    <button onclick="openPurchaseModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>+ Registrar Nova Compra</span>
+                        <span>Registrar Nova Compra</span>
                     </button>
                 </div>
             </div>
 
             <!-- KPIs Financeiros e Operacionais -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Investido (Período)</span>
-                        <span class="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400"><i data-lucide="dollar-sign" class="w-4 h-4"></i></span>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">Investido</span>
+                        <span class="p-1.5 sm:p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 shrink-0"><i data-lucide="dollar-sign" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
                     </div>
                     <div class="mt-2">
-                        <span id="fat-kpi-total" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">R$ 0,00</span>
+                        <span id="fat-kpi-total" class="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">R$ 0,00</span>
                         <p id="fat-kpi-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 compras lançadas</p>
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Lotes Ativos em Uso</span>
-                        <span class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400"><i data-lucide="package-check" class="w-4 h-4"></i></span>
+                <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">Lotes Ativos</span>
+                        <span class="p-1.5 sm:p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 shrink-0"><i data-lucide="package-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
                     </div>
                     <div class="mt-2">
-                        <span id="fat-kpi-active" class="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">0</span>
+                        <span id="fat-kpi-active" class="text-lg sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">0</span>
                         <p id="fat-kpi-active-val" class="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">R$ 0,00 em estoque</p>
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">Lotes Finalizados</span>
-                        <span class="p-2 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400"><i data-lucide="archive" class="w-4 h-4"></i></span>
+                <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 truncate">Finalizados</span>
+                        <span class="p-1.5 sm:p-2 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 shrink-0"><i data-lucide="archive" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
                     </div>
                     <div class="mt-2">
-                        <span id="fat-kpi-finished" class="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400">0</span>
+                        <span id="fat-kpi-finished" class="text-lg sm:text-2xl font-black text-rose-600 dark:text-rose-400">0</span>
                         <p id="fat-kpi-finished-val" class="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-0.5">R$ 0,00 consumidos</p>
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-200 dark:border-amber-900/70 shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Duração Média Real</span>
-                        <span class="p-2 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-amber-200 dark:border-amber-900/70 shadow-sm">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 truncate">Duração Média</span>
+                        <span class="p-1.5 sm:p-2 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 shrink-0"><i data-lucide="clock" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
                     </div>
                     <div class="mt-2">
-                        <span id="fat-kpi-avg-days" class="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400">—</span>
+                        <span id="fat-kpi-avg-days" class="text-lg sm:text-2xl font-black text-amber-600 dark:text-amber-400">—</span>
                         <p id="fat-kpi-daily-cost" class="text-[11px] text-amber-600/80 dark:text-amber-400/80 mt-0.5">Custo médio/dia: R$ 0,00</p>
                     </div>
                 </div>
             </div>
 
             <!-- Gráfico Financeiro (Mesmo Padrão Visual do Gráfico Principal) -->
-            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-5">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="p-2 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                            <span class="p-2 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 shrink-0">
                                 <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
                             </span>
                             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
@@ -536,11 +537,11 @@
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="fat-item-filter" onchange="renderFaturamento()" class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <select id="fat-item-filter" onchange="renderFaturamento()" class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                             <option value="ALL">Todos os Materiais e Categorias</option>
                         </select>
-                        <select id="fat-status-filter" onchange="renderFaturamento()" class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <select id="fat-status-filter" onchange="renderFaturamento()" class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                             <option value="ALL">Todos os Status</option>
                             <option value="active">Em Uso (Ativos)</option>
                             <option value="finished">Acabaram (Finalizados)</option>
@@ -560,21 +561,21 @@
 
                     <div id="fat-custom-range" class="hidden flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800/80 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
                         <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">De:</label>
-                        <input type="date" id="fat-date-start" onchange="renderFaturamento()" class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
+                        <input type="date" id="fat-date-start" onchange="renderFaturamento()" class="px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
                         <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Até:</label>
-                        <input type="date" id="fat-date-end" onchange="renderFaturamento()" class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
+                        <input type="date" id="fat-date-end" onchange="renderFaturamento()" class="px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-white">
                     </div>
                 </div>
 
                 <!-- Canvas do Gráfico Financeiro -->
-                <div class="relative w-full h-72 sm:h-80 bg-slate-50/60 dark:bg-slate-950/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4">
+                <div class="relative w-full h-64 sm:h-80 bg-slate-50/60 dark:bg-slate-950/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-4">
                     <canvas id="faturamento-line-chart"></canvas>
                 </div>
             </div>
 
             <!-- Tabela Completa de Histórico de Compras & Rastreio de Duração (Dia X -> Dia Y) -->
             <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Histórico de Compras & Ciclo de Consumo</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Quando um rolo ou pacote acabar, clique em <strong>"Dar Baixa (Acabou)"</strong> para calcular automaticamente quantos dias durou.</p>
@@ -582,7 +583,7 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table class="w-full text-left border-collapse min-w-[700px]">
                         <thead>
                             <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                                 <th class="py-3.5 px-4">Material / Categoria</th>
@@ -607,9 +608,9 @@
     <!-- ===================================================================== -->
     <!-- MODAL REGISTRAR NOVA COMPRA (EXCLUSIVO ADMIN)                         -->
     <!-- ===================================================================== -->
-    <div id="purchase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-800">
-            <div class="px-6 py-4 bg-indigo-950 text-white flex items-center justify-between">
+    <div id="purchase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+            <div class="px-5 sm:px-6 py-4 bg-indigo-950 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
                     <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i>
                     <div>
@@ -621,7 +622,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Material Comprado *</label>
                     <select id="purchase-item-select" onchange="onPurchaseItemChange()" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
@@ -637,12 +638,13 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Quantidade Comprada *</label>
-                        <input type="number" step="0.1" min="0.1" id="purchase-qty" value="1" placeholder="Ex: 1 rolo ou 500 fls" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <input type="number" step="0.1" min="0.1" id="purchase-qty" placeholder="Ex: 1 ou 5" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Unidade</label>
                         <select id="purchase-unit" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                             <option value="rolo(s)">Rolo(s)</option>
+                            <option value="resma(s)">Resma(s)</option>
                             <option value="folhas">Folhas</option>
                             <option value="pacote(s)">Pacote(s)</option>
                             <option value="cm">Centímetros (cm)</option>
@@ -674,9 +676,9 @@
                     </span>
                 </label>
             </div>
-            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
-                <button onclick="closePurchaseModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
-                <button onclick="savePurchaseRecord()" class="px-5 py-2 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">Salvar Compra</button>
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
+                <button onclick="closePurchaseModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
+                <button onclick="savePurchaseRecord()" class="px-5 py-2.5 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">Salvar Compra</button>
             </div>
         </div>
     </div>
@@ -684,9 +686,9 @@
     <!-- ===================================================================== -->
     <!-- MODAL DAR BAIXA EM LOTE (MARCAR QUE ACABOU NO DIA Y)                  -->
     <!-- ===================================================================== -->
-    <div id="finish-purchase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="finish-purchase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-slate-800">
-            <div class="px-6 py-4 bg-rose-700 text-white flex items-center justify-between">
+            <div class="px-5 sm:px-6 py-4 bg-rose-700 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <i data-lucide="check-square" class="w-5 h-5"></i>
                     <h3 class="text-base font-bold">Registrar Término do Material</h3>
@@ -695,7 +697,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 space-y-4">
+            <div class="p-5 sm:p-6 space-y-4">
                 <input type="hidden" id="finish-purchase-id">
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
                     <p id="finish-purchase-title" class="text-sm font-extrabold text-slate-900 dark:text-white"></p>
@@ -711,9 +713,9 @@
                     O sistema calculará automaticamente a diferença de dias entre a compra e o término para medir o ritmo real de consumo da Gráfica Impact Haus.
                 </p>
             </div>
-            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
-                <button onclick="closeFinishPurchaseModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
-                <button onclick="confirmFinishPurchase()" class="px-5 py-2 text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm transition">Confirmar que Acabou</button>
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closeFinishPurchaseModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
+                <button onclick="confirmFinishPurchase()" class="px-5 py-2.5 text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm transition">Confirmar que Acabou</button>
             </div>
         </div>
     </div>
@@ -721,9 +723,9 @@
     <!-- ===================================================================== -->
     <!-- MODAL HISTÓRICO DIÁRIO / LANÇAMENTO RETROATIVO                        -->
     <!-- ===================================================================== -->
-    <div id="history-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="history-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[85vh]">
-            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+            <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
                     <i data-lucide="calendar" class="w-5 h-5 text-sky-400"></i>
                     <div>
@@ -735,11 +737,11 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
                 <div class="bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-end gap-3">
                     <div class="flex-1">
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Gravar medição atual na data:</label>
-                        <input type="date" id="snapshot-target-date" class="w-full px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white">
+                        <input type="date" id="snapshot-target-date" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white">
                     </div>
                     <button onclick="saveSnapshotForCustomDate()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-sm transition shrink-0">
                         Salvar Medição nesta Data
@@ -753,8 +755,8 @@
                     </div>
                 </div>
             </div>
-            <div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
-                <button onclick="closeHistoryModal()" class="px-5 py-2 bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold rounded-xl">Fechar</button>
+            <div class="px-5 sm:px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
+                <button onclick="closeHistoryModal()" class="px-5 py-2.5 bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold rounded-xl">Fechar</button>
             </div>
         </div>
     </div>
@@ -762,17 +764,17 @@
     <!-- ===================================================================== -->
     <!-- MODAL DE CONFIGURAÇÕES COMPLETO (ABAS, ITENS, GRAMATURAS, BACKUP)      -->
     <!-- ===================================================================== -->
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
             <!-- Modal Header -->
-            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+            <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="p-2 rounded-xl bg-slate-800 text-sky-400">
+                    <div class="p-2 rounded-xl bg-slate-800 text-sky-400 shrink-0">
                         <i data-lucide="sliders" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 class="text-lg font-bold leading-tight">Configurações do Sistema</h2>
-                        <p class="text-xs text-slate-400">Crie abas, gerencie materiais, calibre gramaturas e limites de alerta</p>
+                        <h2 class="text-base sm:text-lg font-bold leading-tight">Configurações do Sistema</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-400">Crie abas, gerencie materiais, calibre gramaturas e limites de alerta</p>
                     </div>
                 </div>
                 <button onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
@@ -781,20 +783,20 @@
             </div>
 
             <!-- Sub-navegação do Modal -->
-            <div class="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 px-6 gap-4 overflow-x-auto no-scrollbar shrink-0">
-                <button onclick="switchSettingsSection('tabs')" id="set-nav-tabs" class="set-nav-btn py-3.5 text-sm font-bold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap">
+            <div class="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 px-4 sm:px-6 gap-4 overflow-x-auto no-scrollbar shrink-0">
+                <button onclick="switchSettingsSection('tabs')" id="set-nav-tabs" class="set-nav-btn py-3.5 text-xs sm:text-sm font-bold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap">
                     1. Gerenciar Abas & Regras
                 </button>
-                <button onclick="switchSettingsSection('items')" id="set-nav-items" class="set-nav-btn py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
+                <button onclick="switchSettingsSection('items')" id="set-nav-items" class="set-nav-btn py-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
                     2. Gerenciar Itens & Gramaturas
                 </button>
-                <button onclick="switchSettingsSection('backup')" id="set-nav-backup" class="set-nav-btn py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
+                <button onclick="switchSettingsSection('backup')" id="set-nav-backup" class="set-nav-btn py-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap">
                     3. Backup & Resetar
                 </button>
             </div>
 
             <!-- Corpo do Modal -->
-            <div class="p-6 overflow-y-auto flex-1 space-y-6">
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
 
                 <!-- SEÇÃO 1: GERENCIAR ABAS -->
                 <div id="settings-sec-tabs" class="space-y-6">
@@ -814,6 +816,7 @@
                                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Modo de Medição</label>
                                 <select id="new-tab-mode" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                                     <option value="cm_to_sheets">Altura em cm → Folhas (Gramatura)</option>
+                                    <option value="resma">Resmas (1 Resma = 500 Folhas)</option>
                                     <option value="direct_unit">Quantidade Direta (Rolos com Nível 1–10)</option>
                                 </select>
                             </div>
@@ -839,7 +842,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Selecione a Aba para Gerenciar:</label>
-                            <select id="settings-tab-selector" onchange="renderSettingsItemsList()" class="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <select id="settings-tab-selector" onchange="renderSettingsItemsList()" class="w-full sm:w-auto px-4 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                                 <!-- Opções via JS -->
                             </select>
                         </div>
@@ -851,7 +854,7 @@
 
                     <div id="settings-items-info" class="text-xs bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 p-3 rounded-xl flex items-start gap-2">
                         <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400"></i>
-                        <span>Na medição por <strong>cm → folhas</strong>, o sistema calcula: <code>Folhas = Altura(cm) × Folhas por cm</code>. Você pode ajustar a gramatura ou o rendimento exato de cada papel abaixo.</span>
+                        <span>Na medição por <strong>cm → folhas</strong>, o sistema calcula: <code>Folhas = Altura(cm) × Folhas por cm</code>. Na medição por <strong>Resma</strong>, cada 1 resma equivale a 500 folhas.</span>
                     </div>
 
                     <div id="settings-items-list" class="space-y-2.5">
@@ -900,7 +903,7 @@
             </div>
 
             <!-- Modal Footer -->
-            <div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
+            <div class="px-5 sm:px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
                 <button onclick="closeSettingsModal()" class="px-6 py-2.5 bg-slate-900 dark:bg-sky-600 text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition">
                     Concluir e Voltar
                 </button>
@@ -911,15 +914,15 @@
     <!-- ===================================================================== -->
     <!-- MODAL ADICIONAR / EDITAR ITEM RÁPIDO                                  -->
     <!-- ===================================================================== -->
-    <div id="item-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="item-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-slate-800">
-            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <h3 id="item-modal-title" class="text-base font-bold">Adicionar Novo Item</h3>
                 <button onclick="closeItemModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 space-y-4">
+            <div class="p-5 sm:p-6 space-y-4">
                 <input type="hidden" id="edit-item-id">
                 <input type="hidden" id="edit-item-tab-id">
 
@@ -942,7 +945,7 @@
                             <input type="number" id="item-gsm-input" oninput="autoEstimateSheetsPerCm()" placeholder="Ex: 180" 
                                 class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                         </div>
-                        <div>
+                        <div id="item-spc-wrapper">
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Rendimento (Folhas / 1cm)</label>
                             <input type="number" step="0.1" id="item-spc-input" placeholder="Ex: 59" 
                                 class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
@@ -956,18 +959,18 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Formato / Subcategoria (Opcional)</label>
                     <div class="flex flex-wrap gap-1.5 mb-2">
-                        <button type="button" onclick="selectQuickTag('A5')" class="quick-tag-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A5</button>
-                        <button type="button" onclick="selectQuickTag('A4')" class="quick-tag-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A4</button>
-                        <button type="button" onclick="selectQuickTag('A3')" class="quick-tag-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A3</button>
-                        <button type="button" onclick="selectQuickTag('Super A3')" class="quick-tag-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">Super A3</button>
+                        <button type="button" onclick="selectQuickTag('A5')" class="quick-tag-chip px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A5</button>
+                        <button type="button" onclick="selectQuickTag('A4')" class="quick-tag-chip px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A4</button>
+                        <button type="button" onclick="selectQuickTag('A3')" class="quick-tag-chip px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">A3</button>
+                        <button type="button" onclick="selectQuickTag('Super A3')" class="quick-tag-chip px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">Super A3</button>
                     </div>
                     <input type="text" id="item-tag-input" placeholder="Ex: A4, A3, Super A3, A5, Vinil..." 
                         class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                 </div>
             </div>
-            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
-                <button onclick="closeItemModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
-                <button onclick="saveItemForm()" class="px-5 py-2 text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-sm transition">Salvar Item</button>
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closeItemModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Cancelar</button>
+                <button onclick="saveItemForm()" class="px-5 py-2.5 text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-sm transition">Salvar Item</button>
             </div>
         </div>
     </div>
@@ -975,9 +978,9 @@
     <!-- ===================================================================== -->
     <!-- MODAL LISTA DE REPOSIÇÃO (RELATÓRIO PARA WHATSAPP / COMPRA)           -->
     <!-- ===================================================================== -->
-    <div id="restock-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="restock-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[85vh]">
-            <div class="px-6 py-4 bg-emerald-700 text-white flex items-center justify-between shrink-0">
+            <div class="px-5 sm:px-6 py-4 bg-emerald-700 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
                     <i data-lucide="shopping-cart" class="w-5 h-5"></i>
                     <h3 class="text-base font-bold">Lista Inteligente de Reposição</h3>
@@ -986,16 +989,16 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
                 <p class="text-xs text-slate-600 dark:text-slate-400">
                     Abaixo estão todos os itens em estado <strong class="text-rose-600 dark:text-rose-400">Crítico (Vermelho)</strong> e <strong class="text-amber-600 dark:text-amber-400">Atenção (Laranja)</strong> de todas as abas.
                 </p>
                 <textarea id="restock-text" rows="11" readonly 
                     class="w-full p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none resize-none"></textarea>
             </div>
-            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
                 <button onclick="closeRestockModal()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Fechar</button>
-                <button onclick="copyRestockList()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
+                <button onclick="copyRestockList()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
                     <i data-lucide="copy" class="w-4 h-4"></i>
                     <span>Copiar Lista para WhatsApp</span>
                 </button>
@@ -1119,8 +1122,12 @@
 
             if (isAuthenticatedWithEmail) {
                 loginScreen.classList.add('hidden');
+                document.documentElement.classList.remove('overflow-hidden');
+                document.body.classList.remove('overflow-hidden');
             } else {
                 loginScreen.classList.remove('hidden');
+                document.documentElement.classList.add('overflow-hidden');
+                document.body.classList.add('overflow-hidden');
             }
 
             isAuthorizedAdmin = checkIsAdmin(currentUser);
@@ -1339,22 +1346,22 @@
                         unitLabel: 'folhas',
                         thresholds: { redMax: 99, orangeMax: 299 },
                         items: [
-                            { id: 'ad-a4', name: 'Adesivo A4', gsm: 170, sheetsPerCm: 55, inputValue: 0, tag: 'A4' },
-                            { id: 'ad-a3', name: 'Adesivo A3', gsm: 170, sheetsPerCm: 55, inputValue: 0, tag: 'A3' },
-                            { id: 'ad-sa3', name: 'Adesivo Super A3', gsm: 170, sheetsPerCm: 55, inputValue: 0, tag: 'Super A3' }
+                            { id: 'ad-a4', name: 'Adesivo A4', gsm: 170, sheetsPerCm: 55, inputValue: '', tag: 'A4' },
+                            { id: 'ad-a3', name: 'Adesivo A3', gsm: 170, sheetsPerCm: 55, inputValue: '', tag: 'A3' },
+                            { id: 'ad-sa3', name: 'Adesivo Super A3', gsm: 170, sheetsPerCm: 55, inputValue: '', tag: 'Super A3' }
                         ]
                     },
                     {
                         id: 'tab-sulfite',
                         name: 'Sulfite',
-                        mode: 'cm_to_sheets',
-                        unitLabel: 'folhas',
-                        thresholds: { redMax: 99, orangeMax: 299 },
+                        mode: 'resma',
+                        unitLabel: 'resmas',
+                        thresholds: { redMax: 1, orangeMax: 3 },
                         items: [
-                            { id: 'su-a4-75', name: 'Sulfite A4 75g', gsm: 75, sheetsPerCm: 105, inputValue: 0, tag: 'A4' },
-                            { id: 'su-a4-90', name: 'Sulfite A4 90g', gsm: 90, sheetsPerCm: 91, inputValue: 0, tag: 'A4' },
-                            { id: 'su-a3-75', name: 'Sulfite A3 75g', gsm: 75, sheetsPerCm: 105, inputValue: 0, tag: 'A3' },
-                            { id: 'su-a3-90', name: 'Sulfite A3 90g', gsm: 90, sheetsPerCm: 91, inputValue: 0, tag: 'A3' }
+                            { id: 'su-a4-75', name: 'Sulfite A4 75g', gsm: 75, sheetsPerCm: 105, inputValue: '', tag: 'A4' },
+                            { id: 'su-a4-90', name: 'Sulfite A4 90g', gsm: 90, sheetsPerCm: 91, inputValue: '', tag: 'A4' },
+                            { id: 'su-a3-75', name: 'Sulfite A3 75g', gsm: 75, sheetsPerCm: 105, inputValue: '', tag: 'A3' },
+                            { id: 'su-a3-90', name: 'Sulfite A3 90g', gsm: 90, sheetsPerCm: 91, inputValue: '', tag: 'A3' }
                         ]
                     },
                     {
@@ -1364,18 +1371,18 @@
                         unitLabel: 'folhas',
                         thresholds: { redMax: 99, orangeMax: 299 },
                         items: [
-                            { id: 'co-a5-115', name: 'Couchê A5 115g', gsm: 115, sheetsPerCm: 100, inputValue: 0, tag: 'A5' },
-                            { id: 'co-a5-180', name: 'Couchê A5 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'A5' },
-                            { id: 'co-a5-250', name: 'Couchê A5 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'A5' },
-                            { id: 'co-a4-115', name: 'Couchê A4 115g', gsm: 115, sheetsPerCm: 100, inputValue: 0, tag: 'A4' },
-                            { id: 'co-a4-180', name: 'Couchê A4 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'A4' },
-                            { id: 'co-a4-250', name: 'Couchê A4 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'A4' },
-                            { id: 'co-a3-115', name: 'Couchê A3 115g', gsm: 115, sheetsPerCm: 100, inputValue: 0, tag: 'A3' },
-                            { id: 'co-a3-180', name: 'Couchê A3 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'A3' },
-                            { id: 'co-a3-250', name: 'Couchê A3 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'A3' },
-                            { id: 'co-sa3-115', name: 'Couchê Super A3 115g', gsm: 115, sheetsPerCm: 100, inputValue: 0, tag: 'Super A3' },
-                            { id: 'co-sa3-180', name: 'Couchê Super A3 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'Super A3' },
-                            { id: 'co-sa3-250', name: 'Couchê Super A3 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'Super A3' }
+                            { id: 'co-a5-115', name: 'Couchê A5 115g', gsm: 115, sheetsPerCm: 100, inputValue: '', tag: 'A5' },
+                            { id: 'co-a5-180', name: 'Couchê A5 180g', gsm: 180, sheetsPerCm: 59, inputValue: '', tag: 'A5' },
+                            { id: 'co-a5-250', name: 'Couchê A5 250g', gsm: 250, sheetsPerCm: 42, inputValue: '', tag: 'A5' },
+                            { id: 'co-a4-115', name: 'Couchê A4 115g', gsm: 115, sheetsPerCm: 100, inputValue: '', tag: 'A4' },
+                            { id: 'co-a4-180', name: 'Couchê A4 180g', gsm: 180, sheetsPerCm: 59, inputValue: '', tag: 'A4' },
+                            { id: 'co-a4-250', name: 'Couchê A4 250g', gsm: 250, sheetsPerCm: 42, inputValue: '', tag: 'A4' },
+                            { id: 'co-a3-115', name: 'Couchê A3 115g', gsm: 115, sheetsPerCm: 100, inputValue: '', tag: 'A3' },
+                            { id: 'co-a3-180', name: 'Couchê A3 180g', gsm: 180, sheetsPerCm: 59, inputValue: '', tag: 'A3' },
+                            { id: 'co-a3-250', name: 'Couchê A3 250g', gsm: 250, sheetsPerCm: 42, inputValue: '', tag: 'A3' },
+                            { id: 'co-sa3-115', name: 'Couchê Super A3 115g', gsm: 115, sheetsPerCm: 100, inputValue: '', tag: 'Super A3' },
+                            { id: 'co-sa3-180', name: 'Couchê Super A3 180g', gsm: 180, sheetsPerCm: 59, inputValue: '', tag: 'Super A3' },
+                            { id: 'co-sa3-250', name: 'Couchê Super A3 250g', gsm: 250, sheetsPerCm: 42, inputValue: '', tag: 'Super A3' }
                         ]
                     },
                     {
@@ -1385,9 +1392,9 @@
                         unitLabel: 'folhas',
                         thresholds: { redMax: 99, orangeMax: 299 },
                         items: [
-                            { id: 'of-a4-90', name: 'Offset A4 90g', gsm: 90, sheetsPerCm: 91, inputValue: 0, tag: 'A4' },
-                            { id: 'of-a4-180', name: 'Offset A4 180g', gsm: 180, sheetsPerCm: 59, inputValue: 0, tag: 'A4' },
-                            { id: 'of-a4-250', name: 'Offset A4 250g', gsm: 250, sheetsPerCm: 42, inputValue: 0, tag: 'A4' }
+                            { id: 'of-a4-90', name: 'Offset A4 90g', gsm: 90, sheetsPerCm: 91, inputValue: '', tag: 'A4' },
+                            { id: 'of-a4-180', name: 'Offset A4 180g', gsm: 180, sheetsPerCm: 59, inputValue: '', tag: 'A4' },
+                            { id: 'of-a4-250', name: 'Offset A4 250g', gsm: 250, sheetsPerCm: 42, inputValue: '', tag: 'A4' }
                         ]
                     },
                     {
@@ -1436,6 +1443,14 @@
                 if (!existing) {
                     stateObj.tabs.splice(Math.min(idx, stateObj.tabs.length), 0, JSON.parse(JSON.stringify(defTab)));
                 } else {
+                    // Garante que a aba Sulfite utilize Resma no lugar de medida em cm
+                    if (existing.id === 'tab-sulfite' && existing.mode === 'cm_to_sheets') {
+                        existing.mode = 'resma';
+                        existing.unitLabel = 'resmas';
+                        if (!existing.thresholds || existing.thresholds.redMax > 50) {
+                            existing.thresholds = { redMax: 1, orangeMax: 3 };
+                        }
+                    }
                     defTab.items.forEach(defItem => {
                         if (!existing.items.some(i => i.id === defItem.id)) {
                             existing.items.push(JSON.parse(JSON.stringify(defItem)));
@@ -1519,13 +1534,17 @@
         }
 
         // =========================================================================
-        // CÁLCULOS DE QUANTIDADE, STATUS E CORES (ROLO POR ROLO INDIVIDUAL)
+        // CÁLCULOS DE QUANTIDADE, STATUS E CORES (CM, RESMA E ROLO INDIVIDUAL)
         // =========================================================================
         function getCalculatedQuantity(tab, item) {
             if (tab.mode === 'cm_to_sheets') {
                 const val = parseFloat(item.inputValue) || 0;
                 const spc = parseFloat(item.sheetsPerCm) || 50;
                 return Math.round(val * spc);
+            }
+            if (tab.mode === 'resma') {
+                const val = parseFloat(item.inputValue) || 0;
+                return Number(val.toFixed(2));
             }
             const rolls = normalizeItemRolls(item);
             return rolls.length;
@@ -1644,7 +1663,7 @@
             if (!isRollsOperator) {
                 const isAllActive = appData.activeTabId === 'tab-all';
                 html += `
-                    <button onclick="selectTab('tab-all')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
+                    <button onclick="selectTab('tab-all')" class="px-3.5 py-2.5 sm:py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
                         isAllActive
                             ? 'border-sky-600 text-sky-600 dark:text-sky-400 bg-sky-50/60 dark:bg-sky-950/40'
                             : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50'
@@ -1664,7 +1683,7 @@
                 });
 
                 html += `
-                    <button onclick="selectTab('${tab.id}')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
+                    <button onclick="selectTab('${tab.id}')" class="px-3.5 py-2.5 sm:py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
                         isActive
                             ? 'border-sky-600 text-sky-600 dark:text-sky-400 bg-sky-50/60 dark:bg-sky-950/40'
                             : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50'
@@ -1678,7 +1697,7 @@
             if (isAuthorizedAdmin) {
                 const isFatActive = appData.activeTabId === 'tab-faturamento';
                 html += `
-                    <button onclick="selectTab('tab-faturamento')" class="px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
+                    <button onclick="selectTab('tab-faturamento')" class="px-3.5 py-2.5 sm:py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
                         isFatActive
                             ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-50/60 dark:bg-indigo-950/40'
                             : 'border-transparent text-indigo-600/80 dark:text-indigo-400/80 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30'
@@ -1744,10 +1763,17 @@
             const legendEl = document.getElementById('active-tab-legend');
 
             if (activeTab && activeTab.mode === 'direct_unit') {
-                redRuleEl.textContent = '0 rolos ou só 1 ruim';
-                orangeRuleEl.textContent = '1 rolo ou meia-vida';
-                greenRuleEl.textContent = '2+ rolos cheios';
+                redRuleEl.textContent = '0 rolos / 1 ruim';
+                orangeRuleEl.textContent = '1 rolo / meia';
+                greenRuleEl.textContent = '2+ cheios';
                 legendEl.textContent = `Aba ${activeTab.name}: Cada rolo possui seu nível individual de 1 a 10 (ex: Rolo #1 cheio + Rolo #2 meia-vida).`;
+            } else if (activeTab && activeTab.mode === 'resma') {
+                const rm = activeTab.thresholds ? activeTab.thresholds.redMax : 1;
+                const om = activeTab.thresholds ? activeTab.thresholds.orangeMax : 3;
+                redRuleEl.textContent = `≤ ${rm} resma(s)`;
+                orangeRuleEl.textContent = `${rm + 1}–${om} resmas`;
+                greenRuleEl.textContent = `${om + 1}+ resmas`;
+                legendEl.textContent = `Aba ${activeTab.name}: Digite a quantidade de resmas (1 resma = 500 folhas).`;
             } else {
                 redRuleEl.textContent = '< 100 fls';
                 orangeRuleEl.textContent = '100–299 fls';
@@ -1768,8 +1794,8 @@
                 }
                 if (pill) {
                     pill.className = isSel
-                        ? 'status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-sky-600 text-white shadow-sm transition whitespace-nowrap'
-                        : 'status-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap';
+                        ? 'status-pill-btn inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-sky-600 text-white shadow-sm transition whitespace-nowrap'
+                        : 'status-pill-btn inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap';
                 }
             });
 
@@ -1796,7 +1822,7 @@
                 });
 
                 let chipsHtml = `
-                    <button onclick="setTagFilter('ALL')" class="px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                    <button onclick="setTagFilter('ALL')" class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                         activeTagFilter === 'ALL'
                             ? 'bg-sky-600 text-white shadow-sm'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1807,7 +1833,7 @@
                     if (tagCounts[t] > 0 || isAll) {
                         const isTagSel = activeTagFilter.toLowerCase() === t.toLowerCase();
                         chipsHtml += `
-                            <button onclick="setTagFilter('${t}')" class="px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                            <button onclick="setTagFilter('${t}')" class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                                 isTagSel
                                     ? 'bg-sky-600 text-white shadow-sm'
                                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1864,6 +1890,63 @@
                     }
                 }
 
+                // Campo de entrada vazio quando zerado (evita ter que apagar o "0")
+                const rawInputNum = parseFloat(item.inputValue);
+                const displayInputValue = (!isNaN(rawInputNum) && rawInputNum > 0) ? item.inputValue : '';
+
+                // MODO 1: RESMA (Sulfite — 1 resma = 500 folhas)
+                if (tab.mode === 'resma') {
+                    const estimatedSheets = Math.round(qty * 500);
+                    return `
+                        <div class="card-transition rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3 ${theme.cardBg}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        ${isAll ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-900/10 dark:bg-white/10 text-slate-700 dark:text-slate-200">${tab.name}</span>` : ''}
+                                        ${item.tag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">${item.tag}</span>` : ''}
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${theme.badgeBg}">${theme.badgeText}</span>
+                                    </div>
+                                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">${item.name}</h3>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${item.gsm ? `${item.gsm}g/m² • ` : ''}1 resma = 500 folhas</p>
+                                </div>
+                                ${isAuthorizedAdmin ? `
+                                    <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800 transition" title="Editar Item">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <div class="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                                <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pb-1 border-b border-slate-100 dark:border-slate-800/80">
+                                    <span>Saldo contabilizado:</span>
+                                    <strong class="text-slate-700 dark:text-slate-200">${qty.toLocaleString('pt-BR')} resma(s) • ${estimatedSheets.toLocaleString('pt-BR')} fls</strong>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Resma:</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" inputmode="decimal" step="0.5" min="0" value="${displayInputValue}" placeholder="—"
+                                            ${editable ? `onchange="updateItemCmValue('${tab.id}', '${item.id}', this.value)"` : 'disabled'}
+                                            class="w-24 px-3 py-2 text-right font-extrabold text-base sm:text-sm bg-slate-50 dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 ${theme.accentRing}">
+                                        <span class="text-xs font-bold text-slate-400">res</span>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-baseline justify-between">
+                                    <div>
+                                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">Total estimado:</span>
+                                        ${deltaBadge}
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-2xl font-black ${theme.numberColor}">${qty.toLocaleString('pt-BR')}</span>
+                                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">${qty === 1 ? 'resma' : 'resmas'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // MODO 2: CM -> FOLHAS (Adesivo, Couchê, Offset)
                 if (tab.mode === 'cm_to_sheets') {
                     const currentCm = Number(item.inputValue || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
                     return `
@@ -1879,13 +1962,13 @@
                                     <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${item.gsm ? `${item.gsm}g/m² • ` : ''}~${item.sheetsPerCm} fls/cm</p>
                                 </div>
                                 ${isAuthorizedAdmin ? `
-                                    <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800 transition" title="Editar Item">
-                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800 transition" title="Editar Item">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
                                     </button>
                                 ` : ''}
                             </div>
 
-                            <div class="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
                                 <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pb-1 border-b border-slate-100 dark:border-slate-800/80">
                                     <span>Saldo contabilizado:</span>
                                     <strong class="text-slate-700 dark:text-slate-200">${currentCm} cm • ${qty.toLocaleString('pt-BR')} fls</strong>
@@ -1893,9 +1976,9 @@
                                 <div class="flex items-center justify-between gap-2">
                                     <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Altura (cm):</label>
                                     <div class="flex items-center gap-1.5">
-                                        <input type="number" step="0.1" min="0" value="${item.inputValue || 0}"
+                                        <input type="number" inputmode="decimal" step="0.1" min="0" value="${displayInputValue}" placeholder="—"
                                             ${editable ? `onchange="updateItemCmValue('${tab.id}', '${item.id}', this.value)"` : 'disabled'}
-                                            class="w-24 px-2.5 py-1.5 text-right font-extrabold text-sm bg-slate-50 dark:bg-slate-800 border rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 ${theme.accentRing}">
+                                            class="w-24 px-3 py-2 text-right font-extrabold text-base sm:text-sm bg-slate-50 dark:bg-slate-800 border rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 ${theme.accentRing}">
                                         <span class="text-xs font-bold text-slate-400">cm</span>
                                     </div>
                                 </div>
@@ -1942,19 +2025,19 @@
                             }
                             btns += `
                                 <button type="button" ${editable ? `onclick="updateSingleRollLevel('${tab.id}', '${item.id}', '${roll.id}', ${n})"` : 'disabled'}
-                                    class="h-6 rounded text-[10px] font-extrabold border transition ${btnStyle}">
+                                    class="h-7 sm:h-6 rounded text-[11px] sm:text-[10px] font-extrabold border transition ${btnStyle}">
                                     ${n}
                                 </button>
                             `;
                         }
                         return `
-                            <div class="p-2 rounded-lg bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
+                            <div class="p-2.5 sm:p-2 rounded-lg bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
                                 <div class="flex items-center justify-between text-[11px]">
                                     <span class="font-extrabold text-slate-700 dark:text-slate-200">Rolo #${idx + 1}</span>
                                     <div class="flex items-center gap-1.5">
                                         <span class="font-extrabold ${meta.textClass}">${roll.level}/10 (${meta.label})</span>
                                         ${editable ? `
-                                            <button type="button" onclick="removeSingleRoll('${tab.id}', '${item.id}', '${roll.id}')" class="w-4 h-4 rounded bg-rose-100 hover:bg-rose-200 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-[10px] font-black" title="Dar baixa neste rolo">×</button>
+                                            <button type="button" onclick="removeSingleRoll('${tab.id}', '${item.id}', '${roll.id}')" class="w-5 h-5 sm:w-4 sm:h-4 rounded bg-rose-100 hover:bg-rose-200 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs sm:text-[10px] font-black" title="Dar baixa neste rolo">×</button>
                                         ` : ''}
                                     </div>
                                 </div>
@@ -1978,8 +2061,8 @@
                                 <div class="mt-0.5">${deltaBadge}</div>
                             </div>
                             ${isAuthorizedAdmin ? `
-                                <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800 transition" title="Editar Item">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800 transition" title="Editar Item">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
                             ` : ''}
                         </div>
@@ -1995,11 +2078,11 @@
                                 <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Qtd. Rolos:</span>
                                 <div class="flex items-center gap-2">
                                     ${editable ? `
-                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-black text-base flex items-center justify-center transition active:scale-90" title="Remover último rolo">-</button>
+                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', -1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-black text-lg sm:text-base flex items-center justify-center transition active:scale-90" title="Remover último rolo">-</button>
                                     ` : ''}
                                     <span class="min-w-[2.5rem] text-center text-2xl font-black ${theme.numberColor}">${qty}</span>
                                     ${editable ? `
-                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', 1)" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-black text-base flex items-center justify-center transition active:scale-90" title="Adicionar novo rolo cheio (10/10)">+</button>
+                                        <button onclick="adjustDirectUnit('${tab.id}', '${item.id}', 1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-black text-lg sm:text-base flex items-center justify-center transition active:scale-90" title="Adicionar novo rolo cheio (10/10)">+</button>
                                     ` : ''}
                                 </div>
                             </div>
@@ -2022,8 +2105,13 @@
             if (!tab || !canEditTabValues(tab)) return;
             const item = tab.items.find(i => i.id === itemId);
             if (!item) return;
-            const parsed = Math.max(0, parseFloat(String(rawVal).replace(',', '.')) || 0);
-            item.inputValue = parsed;
+            const trimmed = String(rawVal).trim();
+            if (trimmed === '') {
+                item.inputValue = '';
+            } else {
+                const parsed = Math.max(0, parseFloat(trimmed.replace(',', '.')) || 0);
+                item.inputValue = parsed === 0 ? '' : parsed;
+            }
             saveData();
             renderAll();
         };
@@ -2119,6 +2207,7 @@
             const prev = sel.value || 'ALL_SHEETS';
             let html = `
                 <option value="ALL_SHEETS">Todos os Papéis (Total em Folhas)</option>
+                <option value="ALL_RESMAS">Sulfite (Total em Resmas)</option>
                 <option value="ALL_ROLLS">Todos os Rolos & Laminações (Total)</option>
             `;
             appData.tabs.forEach(tab => {
@@ -2189,6 +2278,8 @@
             let unitText = 'folhas';
             if (selVal === 'ALL_ROLLS') {
                 unitText = 'rolos';
+            } else if (selVal === 'ALL_RESMAS') {
+                unitText = 'resmas';
             } else if (selVal !== 'ALL_SHEETS') {
                 const foundTab = appData.tabs.find(t => t.items.some(i => i.id === selVal));
                 if (foundTab) unitText = foundTab.unitLabel;
@@ -2199,6 +2290,10 @@
                 let total = 0;
                 if (selVal === 'ALL_SHEETS') {
                     appData.tabs.filter(t => t.mode === 'cm_to_sheets').forEach(t => {
+                        t.items.forEach(i => { total += Number(dayRecord[i.id] || 0); });
+                    });
+                } else if (selVal === 'ALL_RESMAS') {
+                    appData.tabs.filter(t => t.mode === 'resma').forEach(t => {
                         t.items.forEach(i => { total += Number(dayRecord[i.id] || 0); });
                     });
                 } else if (selVal === 'ALL_ROLLS') {
@@ -2469,7 +2564,7 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="7" class="py-10 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
-                            Nenhuma compra registrada neste filtro. Clique em <strong>"+ Registrar Nova Compra"</strong> para lançar.
+                            Nenhuma compra registrada neste filtro. Clique em <strong>"Registrar Nova Compra"</strong> para lançar.
                         </td>
                     </tr>
                 `;
@@ -2580,7 +2675,7 @@
             sel.innerHTML = html;
             if (sel.options.length > 1) sel.selectedIndex = 1;
 
-            document.getElementById('purchase-qty').value = 1;
+            document.getElementById('purchase-qty').value = '';
             document.getElementById('purchase-cost').value = '';
             document.getElementById('purchase-date').value = getTodayStr();
             document.getElementById('purchase-supplier').value = '';
@@ -2605,7 +2700,13 @@
                 const [tabId] = val.split('::');
                 const tab = appData.tabs.find(t => t.id === tabId);
                 if (tab) {
-                    document.getElementById('purchase-unit').value = tab.mode === 'direct_unit' ? 'rolo(s)' : 'cm';
+                    if (tab.mode === 'direct_unit') {
+                        document.getElementById('purchase-unit').value = 'rolo(s)';
+                    } else if (tab.mode === 'resma') {
+                        document.getElementById('purchase-unit').value = 'resma(s)';
+                    } else {
+                        document.getElementById('purchase-unit').value = 'cm';
+                    }
                 }
             }
         };
@@ -2742,8 +2843,8 @@
                 const btn = document.getElementById(`set-nav-${s}`);
                 if (btn) {
                     btn.className = s === sec
-                        ? 'set-nav-btn py-3.5 text-sm font-bold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap'
-                        : 'set-nav-btn py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap';
+                        ? 'set-nav-btn py-3.5 text-xs sm:text-sm font-bold border-b-2 border-sky-600 text-sky-600 whitespace-nowrap'
+                        : 'set-nav-btn py-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap';
                 }
             });
         };
@@ -2758,12 +2859,21 @@
                 return;
             }
             const mode = modeSelect.value;
+            let unitLabel = 'rolos';
+            let thresholds = { redMax: 0, orangeMax: 1 };
+            if (mode === 'cm_to_sheets') {
+                unitLabel = 'folhas';
+                thresholds = { redMax: 99, orangeMax: 299 };
+            } else if (mode === 'resma') {
+                unitLabel = 'resmas';
+                thresholds = { redMax: 1, orangeMax: 3 };
+            }
             const newTab = {
                 id: 'tab-' + Date.now(),
                 name,
                 mode,
-                unitLabel: mode === 'cm_to_sheets' ? 'folhas' : 'rolos',
-                thresholds: mode === 'cm_to_sheets' ? { redMax: 99, orangeMax: 299 } : { redMax: 0, orangeMax: 1 },
+                unitLabel,
+                thresholds,
                 items: []
             };
             appData.tabs.push(newTab);
@@ -2875,25 +2985,32 @@
             const tab = appData.tabs.find(t => t.id === sel.value);
             if (!tab) return;
 
-            list.innerHTML = tab.items.map(item => `
-                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-                    <div>
-                        <div class="text-sm font-bold text-slate-900 dark:text-white">${item.name}</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400">
-                            ${tab.mode === 'cm_to_sheets' ? `Gramatura: ${item.gsm || '—'}g • ${item.sheetsPerCm} fls/cm` : `Unidade: ${tab.unitLabel} (individual 1–10)`}
-                            ${item.tag ? ` • Formato: ${item.tag}` : ''}
+            list.innerHTML = tab.items.map(item => {
+                let desc = `Unidade: ${tab.unitLabel} (individual 1–10)`;
+                if (tab.mode === 'cm_to_sheets') {
+                    desc = `Gramatura: ${item.gsm || '—'}g • ${item.sheetsPerCm} fls/cm`;
+                } else if (tab.mode === 'resma') {
+                    desc = `Gramatura: ${item.gsm || '—'}g • Medido em Resmas (500 fls)`;
+                }
+                return `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-sm font-bold text-slate-900 dark:text-white">${item.name}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400">
+                                ${desc}${item.tag ? ` • Formato: ${item.tag}` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteItem('${tab.id}', '${item.id}')" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="openEditItemModal('${tab.id}', '${item.id}')" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button onclick="deleteItem('${tab.id}', '${item.id}')" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
             lucide.createIcons();
         };
 
@@ -2931,7 +3048,8 @@
                 targetWrapper.classList.add('hidden');
                 document.getElementById('edit-item-tab-id').value = targetId;
                 const tab = appData.tabs.find(t => t.id === targetId);
-                document.getElementById('item-paper-fields').classList.toggle('hidden', tab && tab.mode !== 'cm_to_sheets');
+                document.getElementById('item-paper-fields').classList.toggle('hidden', tab && tab.mode === 'direct_unit');
+                document.getElementById('item-spc-wrapper').classList.toggle('hidden', tab && tab.mode === 'resma');
             } else {
                 targetWrapper.classList.remove('hidden');
                 targetSelect.innerHTML = appData.tabs.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
@@ -2947,7 +3065,8 @@
             const tabId = document.getElementById('item-target-tab-select').value;
             document.getElementById('edit-item-tab-id').value = tabId;
             const tab = appData.tabs.find(t => t.id === tabId);
-            document.getElementById('item-paper-fields').classList.toggle('hidden', tab && tab.mode !== 'cm_to_sheets');
+            document.getElementById('item-paper-fields').classList.toggle('hidden', tab && tab.mode === 'direct_unit');
+            document.getElementById('item-spc-wrapper').classList.toggle('hidden', tab && tab.mode === 'resma');
         };
 
         window.openEditItemModal = function(tabId, itemId) {
@@ -2964,7 +3083,8 @@
             document.getElementById('item-gsm-input').value = item.gsm || '';
             document.getElementById('item-spc-input').value = item.sheetsPerCm || '';
             document.getElementById('item-tag-input').value = item.tag || '';
-            document.getElementById('item-paper-fields').classList.toggle('hidden', tab.mode !== 'cm_to_sheets');
+            document.getElementById('item-paper-fields').classList.toggle('hidden', tab.mode === 'direct_unit');
+            document.getElementById('item-spc-wrapper').classList.toggle('hidden', tab.mode === 'resma');
 
             document.getElementById('item-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -3015,7 +3135,7 @@
                     name,
                     gsm,
                     sheetsPerCm: spc,
-                    inputValue: 0,
+                    inputValue: '',
                     rolls: [],
                     tag
                 });
@@ -3052,6 +3172,8 @@
                             if (rolls.length > 0) {
                                 extra = ` (${rolls.map((r, i) => `Rolo #${i + 1}: ${r.level}/10`).join(', ')})`;
                             }
+                        } else if (tab.mode === 'resma') {
+                            extra = ` (${Math.round(qty * 500).toLocaleString('pt-BR')} fls)`;
                         }
                         tabLines.push(`${icon} ${item.name}: ${qty} ${tab.unitLabel}${extra}`);
                     }
@@ -3151,7 +3273,7 @@
             if (!container) return;
             const toast = document.createElement('div');
             const bg = type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-sky-600';
-            toast.className = `${bg} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all duration-300`;
+            toast.className = `${bg} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-all duration-300 text-center sm:text-left`;
             toast.textContent = message;
             container.appendChild(toast);
             setTimeout(() => {
